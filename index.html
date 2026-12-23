@@ -1,1180 +1,744 @@
 <!doctype html>
-<html lang="uk">
+<html lang="uk" data-book="hound">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Sonaris — офлайн-плеєр аудіокниг для Android / an offline audiobook player for Android">
-<meta name="color-scheme" content="light dark">
-<meta property="og:title" content="Sonaris — Audiobooks">
-<meta property="og:description" content="Audiobooks from your phone — no accounts, no ads.">
-<meta property="og:image" content="media/trailer-en.webp">
-<title>Sonaris — Audiobooks</title>
+<title>Sonaris: плеєр аудіокниг для Android</title>
+<meta name="description" content="Sonaris грає аудіокниги з теки на вашому Android-телефоні, без інтернету й акаунта. Offline audiobook player for Android.">
+<meta name="theme-color" content="#8C1A20">
+<link rel="canonical" href="https://resolid3d.github.io/sonaris-site/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://resolid3d.github.io/sonaris-site/">
+<meta property="og:title" content="Sonaris: audiobook player for Android">
+<meta property="og:description" content="Listen to the books you already have. Offline, no account, no ads.">
+<meta property="og:image" content="https://resolid3d.github.io/sonaris-site/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="preload" href="assets/fonts/vollkorn-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-  /* Мову обираємо ще в <head>, до першого малювання: інакше англомовний
-     відвідувач на мить бачить українську версію. */
+  /* Мову обираємо до першого малювання. Ключ спільний із privacy/. */
   (function () {
-    var saved = null;
-    try { saved = localStorage.getItem('sonaris-privacy-lang'); } catch (e) {}
-    var guess = (navigator.language || '').toLowerCase().indexOf('uk') === 0 ? 'uk' : 'en';
-    document.documentElement.lang = saved === 'uk' || saved === 'en' ? saved : guess;
-    // Анімації вмикаємо лише з JavaScript і лише тим, хто не просив менше руху.
-    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still && 'IntersectionObserver' in window) document.documentElement.classList.add('anim');
+    var s = null, r = document.documentElement;
+    try { s = localStorage.getItem('sonaris-privacy-lang'); } catch (e) {}
+    r.lang = s === 'uk' || s === 'en' ? s : (navigator.language || '').toLowerCase().indexOf('uk') === 0 ? 'uk' : 'en';
+    r.classList.add('js');
   })();
 </script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Sonaris","operatingSystem":"Android 8.0+","applicationCategory":"MultimediaApplication","description":"Offline audiobook player for Android: library from a folder, per-book speed, sleep timer, widgets.","url":"https://resolid3d.github.io/sonaris-site/","installUrl":"https://play.google.com/store/apps/details?id=app.resolid3d.sonaris","image":"https://resolid3d.github.io/sonaris-site/icon.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <style>
-  :root {
-    --bg: #E9E3EE;
-    --surface: #FBF8FD;
-    --text: #1D1B20;
-    --muted: #49454F;
-    --line: #CEC6D6;
-    --accent: #6750A4;
-    --accent-soft: #EADDFF;
-    --on-accent-soft: #21005D;
-    --frame: #1D1B20;
-    --shadow: 0 24px 60px -20px rgba(29, 27, 32, 0.45);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #141218;
-      --surface: #1D1B20;
-      --text: #E6E0E9;
-      --muted: #CAC4D0;
-      --line: #3A3541;
-      --accent: #D0BCFF;
-      --accent-soft: #4F378B;
-      --on-accent-soft: #EADDFF;
-      --frame: #2B2930;
-      --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #141218;
-    --surface: #1D1B20;
-    --text: #E6E0E9;
-    --muted: #CAC4D0;
-    --line: #3A3541;
-    --accent: #D0BCFF;
-    --accent-soft: #4F378B;
-    --on-accent-soft: #EADDFF;
-    --frame: #2B2930;
-    --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
-  }
-  /* Перемикач мов: кожен текст лежить парою <span lang="uk">/<span lang="en">,
-     видно лише ту, що збігається з мовою сторінки. Одна розмітка на обидві мови —
-     щоб картинки й відео не дублювались. */
-  html[lang="uk"] [lang="en"], html[lang="en"] [lang="uk"] { display: none !important; }
+@font-face{font-family:"Vollkorn";src:url(assets/fonts/vollkorn-cyrillic.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Vollkorn";src:url(assets/fonts/vollkorn-latin.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+20AC,U+2122,U+2212,U+00D7}
+@font-face{font-family:"Commissioner";src:url(assets/fonts/commissioner-cyrillic.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Commissioner";src:url(assets/fonts/commissioner-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+20AC,U+2122,U+2212,U+00D7}
 
-  * { box-sizing: border-box; }
-  /* Сяйва виходять за край — це не має давати прокрутку вбік. На body лише
-     overflow-x: clip (нижче): hidden зробив би його окремим контейнером прокрутки,
-     і прокрутка по секціях (scroll-snap на html) його б не бачила.
-     hidden на html — запас для браузерів без clip. */
-  html { overflow-x: hidden; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 16px;
-    line-height: 1.6;
-    padding: 0 16px;
-    /* clip, а не hidden: обрізає сяйва, що виходять за край, і при цьому не робить
-       body контейнером прокрутки. Без цього на телефоні сторінка ставала ширшою
-       за екран (396 px на 375) і смикалась убік. */
-    overflow-x: clip;
-  }
-  .page { max-width: 1040px; margin: 0 auto; padding-block: 32px 64px; display: grid; gap: 56px; }
-  .content { display: grid; gap: 96px; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  /* Іконка застосунку поруч із назвою: маленька, з тим самим радіусом,
-     що й на Android, щоб сайт і застосунок впізнавались як одне. */
-  .app { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-  .app img { width: 28px; height: 28px; border-radius: 7px; display: block; }
-  .lang { display: flex; gap: 8px; }
-  .lang button {
-    font: inherit; font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 999px;
-    border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer;
-  }
-  .lang button[aria-pressed="true"] { background: var(--accent-soft); color: var(--on-accent-soft); border-color: transparent; }
-  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  p { margin: 0; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  a { color: var(--accent); text-underline-offset: 3px; }
-  h1, h2, h3 { margin: 0; text-wrap: balance; }
+/* Кольори сторінки бере обрана книга: полотно палітурки, фарба, тиснення.
+   @property потрібен, щоб змінні плавно переходили одна в одну. */
+@property --cloth{syntax:"<color>";inherits:true;initial-value:#8C1A20}
+@property --panel{syntax:"<color>";inherits:true;initial-value:#70131A}
+@property --ink{syntax:"<color>";inherits:true;initial-value:#FFF1DC}
+@property --soft{syntax:"<color>";inherits:true;initial-value:#F3CDB9}
+@property --foil{syntax:"<color>";inherits:true;initial-value:#F2B84B}
+@property --on-foil{syntax:"<color>";inherits:true;initial-value:#3A0A0C}
+@property --line{syntax:"<color>";inherits:true;initial-value:#B4565A}
+:root{
+  --night-foil:#F2B84B;
+  --display:"Vollkorn",Georgia,serif;
+  --body:"Commissioner",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --edge:max(20px,calc((100vw - 1200px)/2));
+  color-scheme:dark;
+  transition:--cloth .7s,--panel .7s,--ink .5s,--soft .5s,--foil .5s,--on-foil .5s,--line .5s;
+}
+[data-book=hound]{--cloth:#8C1A20;--panel:#70131A;--ink:#FFF1DC;--soft:#F3CDB9;--foil:#F2B84B;--on-foil:#3A0A0C;--line:#B4565A;--night-foil:#F2B84B}
+[data-book=dracula]{--cloth:#EDBE3F;--panel:#DEAC2B;--ink:#35080A;--soft:#5A1C12;--foil:#971019;--on-foil:#FFF1CF;--line:#A9771A;--night-foil:#F0BE3C}
+[data-book=mars]{--cloth:#17398F;--panel:#102B72;--ink:#FFF0E2;--soft:#CBD5F6;--foil:#FFB07A;--on-foil:#201238;--line:#5673C2;--night-foil:#FFB07A}
+[data-book=pride]{--cloth:#0F4C3E;--panel:#0A3A2F;--ink:#F6F3DA;--soft:#C3DCC9;--foil:#E6C55C;--on-foil:#0A2A22;--line:#4A8474;--night-foil:#E6C55C}
+:root[data-book=dracula]{color-scheme:light}
 
-  /* ---------- Телефон ---------- */
-  .phone {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 540 / 1100;
-    border-radius: 34px;
-    padding: 7px;
-    background: var(--frame);
-    box-shadow: var(--shadow);
-  }
-  .phone img, .phone video {
-    display: block; width: 100%; height: 100%; object-fit: cover; object-position: top;
-    border-radius: 28px; background: #000;
-  }
-  /* Кольорове сяйво за телефоном — як у застосунку, де плеєр бере колір з обкладинки. */
-  .glow { position: relative; isolation: isolate; }
-  .glow::before {
-    content: ""; position: absolute; inset: 12% -10%; z-index: -1;
-    background: radial-gradient(closest-side, var(--tint, #6750A4), transparent);
-    opacity: 0.45; filter: blur(40px);
-  }
+html[lang=uk] [lang=en],html[lang=en] [lang=uk]{display:none!important}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:76px;background:var(--cloth)}
+body{margin:0;background:var(--cloth);color:var(--ink);font:400 18px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2{font-family:var(--display);font-weight:900;letter-spacing:-.012em;text-wrap:balance}
+h1{font-size:clamp(44px,5.9vw,84px);line-height:.98}
+h2{font-size:clamp(34px,4.1vw,58px);line-height:1.02}
+h3{font-size:19px;line-height:1.3;font-weight:700}
+p{text-wrap:pretty}
+img,video,svg{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--foil);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;z-index:30;background:var(--foil);color:var(--on-foil);padding:10px 16px;border-radius:8px}
+.skip:focus{top:12px}
+.num,time,.out{font-variant-numeric:tabular-nums lining-nums!important}
+[hidden]{display:none!important}
+html:not(.js) .js-only{display:none!important}
 
-  /* ---------- Перший екран ---------- */
-  .hero { display: grid; gap: 48px; align-items: center; }
-  .hero-text { display: grid; gap: 18px; justify-items: start; }
-  h1 { font-size: clamp(34px, 6.4vw, 56px); line-height: 1.06; font-weight: 800; letter-spacing: -0.02em; }
-  .lead { font-size: 18px; color: var(--muted); max-width: 32em; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
-  .chips li { font-size: 14px; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-  .cta > a:not(.play-btn) { font-weight: 700; }
-  .hero-media { justify-self: center; width: min(300px, 78vw); --tint: #C62828; }
-  .media-toggle {
-    position: absolute; right: 18px; bottom: 18px; width: 40px; height: 40px; border-radius: 50%;
-    border: 0; background: rgba(20, 18, 24, 0.7); color: #fff; cursor: pointer; display: grid; place-items: center;
-  }
-  .media-toggle svg { width: 18px; height: 18px; fill: currentColor; }
-  .media-toggle .i-play { display: none; }
-  .media-toggle[aria-pressed="true"] .i-play { display: block; }
-  .media-toggle[aria-pressed="true"] .i-pause { display: none; }
+/* Шапка */
+.top{position:sticky;top:0;z-index:20;background:var(--cloth);display:flex;align-items:center;gap:32px;padding:12px var(--edge)}
+.brand{display:flex;align-items:center;gap:11px;font:900 25px/1 var(--display);text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:9px}
+.top nav{display:flex;gap:26px;font-size:16px;font-weight:500}
+.top nav a{text-decoration:none;padding:8px 0}
+.top nav a:hover{text-decoration:underline}
+.lang{margin-left:auto;display:flex;gap:4px}
+.lang button{background:none;border:0;padding:10px;font-size:15px;font-weight:500;color:var(--soft)}
+.lang button[aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--foil)}
+.play{white-space:nowrap;display:inline-flex;align-items:center;gap:12px;background:var(--foil);color:var(--on-foil);text-decoration:none;font-weight:700;border-radius:12px;padding:16px 24px;font-size:18px;line-height:1.2}
+.play svg{width:20px;height:22px;flex:none}
+.play:hover{filter:brightness(1.07)}
+.top .play{padding:10px 16px;font-size:15px;border-radius:10px;gap:9px}
+.top .play svg{width:14px;height:16px}
 
-  /* ---------- Розділи з екранами ---------- */
-  .showcase { display: grid; gap: 96px; }
-  .row { display: grid; gap: 32px; align-items: center; }
-  .row-text { display: grid; gap: 12px; max-width: 30em; }
-  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-  h2 { font-size: clamp(26px, 4.4vw, 36px); line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
-  .row-text p { color: var(--muted); font-size: 17px; }
-  .shots { display: flex; justify-content: center; align-items: flex-start; }
-  .shots .phone { width: min(260px, 64vw); }
-  /* Пара екранів: другий трохи нижче й заходить на перший. */
-  .shots.pair .phone { width: min(230px, 46vw); }
-  .shots.pair .phone + .phone { margin-left: -14%; margin-top: 18%; }
+/* Герой */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:24px 72px;padding:28px var(--edge) 64px;align-items:center}
+.hero-text{display:grid;gap:26px;justify-items:start}
+.lead{font-size:20px;max-width:33em}
+.hero-text .lead{max-width:27em}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
+.cta>a:not(.play){font-weight:500}
+.small{font-size:16px;color:var(--soft)}
 
-  /* ---------- Віджет ----------
-     Набір розмірів одного віджета, розставлений як на головному екрані. Координати —
-     частки від рамки набору (вирізано зі скріна 981 px, рамка 872×1264). */
-  .wbox { display: grid; gap: 18px; justify-items: center; }
-  .wbooks { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-  .wbooks button {
-    display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 700;
-    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer;
-  }
-  .wbooks button i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
-  .wbooks button[aria-pressed="true"] { background: var(--accent-soft); color: var(--on-accent-soft); border-color: transparent; }
-  /* Сцена «головного екрана»: рамка віджета тягнеться за правий нижній кут через усі
-     розміри. Розміри — частки від найбільшого (872×614 у пікселях скріна 981 px). */
-  .wstage {
-    position: relative; width: min(470px, 100%); padding: 5%; border-radius: 28px;
-    background: radial-gradient(circle, color-mix(in srgb, var(--muted) 22%, transparent) 1.2px, transparent 1.6px) 0 0 / 22px 22px, var(--surface);
-  }
-  .wgrid { position: relative; aspect-ratio: 872 / 614; container-type: inline-size; }
-  .wframe {
-    position: absolute; left: 0; top: 0; width: 30.5%; height: 29.48%; border-radius: 5.2cqw;
-    transition: width .55s cubic-bezier(.3,.1,.2,1), height .55s cubic-bezier(.3,.1,.2,1);
-  }
-  .wframe[data-size="small"]  { width: 30.5%;  height: 29.48%; }
-  .wframe[data-size="square"] { width: 30.5%;  height: 64.66%; }
-  .wframe[data-size="medium"] { width: 65.25%; height: 64.66%; }
-  .wframe[data-size="large"]  { width: 65.25%; height: 100%; }
-  .wframe[data-size="strip"]  { width: 100%;   height: 29.48%; }
-  .wclip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; box-shadow: 0 18px 40px -14px rgba(0,0,0,.55); background: #000; }
-  .wclip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; opacity: 0; transition: opacity .35s ease; }
-  /* Новий вигляд проявляється ПОВЕРХ старого, а старий прибирається вже потім —
-     інакше посередині переходу обидва напівпрозорі й просвічує чорне тло. */
-  .wclip img.on { opacity: 1; z-index: 1; }
-  .wclip img.prev { opacity: 1; transition: none; }
-  /* Контур і ручки, як у режимі зміни розміру на телефоні. */
-  .wframe::before { content: ""; position: absolute; inset: -6px; border: 2px solid var(--accent); border-radius: calc(5.2cqw + 6px); opacity: 0; transition: opacity .25s; pointer-events: none; }
-  .wframe i { position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface); opacity: 0; transition: opacity .25s; }
-  .wframe i:nth-of-type(1) { right: -6px; top: 50%; }
-  .wframe i:nth-of-type(2) { left: 50%; bottom: -6px; }
-  .wframe i:nth-of-type(3) { right: -6px; bottom: -6px; }
-  .wframe.resizing::before, .wframe.resizing i { opacity: 1; }
-  .wcap { min-height: 2.8em; text-align: center; color: var(--muted); font-size: 15px; font-weight: 600; }
-  .wcap b { color: var(--text); }
+.player{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:20px 28px}
+.stage{position:relative;aspect-ratio:4/5;perspective:1400px;justify-self:center;width:100%;max-width:min(380px,max(260px,calc(51vh*.8)))}
+.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2;pointer-events:none}
+.ring path{fill:none;stroke-width:7}
+.ring .bg{stroke:var(--line);opacity:.7}
+.ring .fg{stroke:var(--foil);stroke-linecap:butt}
+.ring .cut{stroke:var(--cloth);stroke-width:2.6}
+.flip{position:absolute;inset:4.4%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.5,.1,.2,1)}
+.flip.back{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden}
+.face.rear{transform:rotateY(180deg);background:var(--panel);padding:10px;overflow-y:auto;scrollbar-width:thin;visibility:hidden;transition:visibility 0s .3s}
+.flip.back .rear{visibility:visible}
+.flip:not(.back) .front{visibility:visible}
+.rear li button{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;background:none;border:0;border-radius:8px;padding:9px 12px;font-size:16px}
+.rear li button:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.rear li [aria-current=true]{background:var(--foil);color:var(--on-foil);font-weight:700}
 
-  /* ---------- Архіви ----------
-     Дві міні-демонстрації, як у застосунку: стан задає data-s, переходи — CSS. */
-  .arch { display: grid; gap: 16px; width: min(440px, 100%); justify-self: center; }
-  .acard { background: var(--surface); border-radius: 24px; padding: 18px; display: grid; gap: 12px; box-shadow: var(--shadow); }
-  .acap { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .abanner { display: grid; padding: 10px 12px; border-radius: 14px; min-height: 48px; align-items: center;
-    background: var(--accent-soft); color: var(--on-accent-soft); font-size: 14px; font-weight: 700; }
-  .abanner > span { grid-area: 1 / 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: opacity .35s, transform .35s; }
-  .abanner .bn-b { opacity: 0; transform: translateY(6px); justify-content: flex-start; }
-  .zip[data-s="done"] .bn-a { opacity: 0; transform: translateY(-6px); }
-  .zip[data-s="done"] .bn-b { opacity: 1; transform: none; }
-  .abanner b { padding: 6px 12px; border-radius: 999px; background: var(--accent); color: var(--bg); font-size: 13px; transition: transform .15s; }
-  .arow { position: relative; display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; min-height: 52px; }
-  .aic { position: relative; width: 52px; height: 52px; }
-  .aic > * { position: absolute; inset: 0; transition: opacity .35s, transform .45s cubic-bezier(.2,.9,.3,1.3), filter .45s; }
-  .aic svg { padding: 10px; border-radius: 14px; background: var(--line); color: var(--muted); }
-  .aic img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
-  .atx { position: relative; height: 52px; min-width: 0; }
-  .atx > div { position: absolute; inset: 0; display: grid; align-content: center; gap: 2px; transition: opacity .35s, transform .35s; }
-  .atx strong { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .atx span { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .abar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
-  .abar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); }
-  .achips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .achips > span { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); transition: background-color .35s, color .35s, border-color .35s; }
-  .achips > span.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+/* Палітурки: малюнок у SVG, написи текстом, розмір від ширини книги */
+.cover{position:absolute;inset:0;container-type:inline-size;background:var(--c);color:var(--f);display:none}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.cover .t{position:absolute;left:8%;right:8%;top:6.5%;text-align:center;text-wrap:balance;font:900 11cqw/.95 var(--display);letter-spacing:-.01em}
+.cover .a{position:absolute;left:6%;right:6%;bottom:7%;text-align:center;font:700 5.6cqw/1.1 var(--display)}
+.c-hound{--c:#8C1A20;--f:#F2B84B;--d:#1C0607}
+.c-dracula{--c:#EDBE3F;--f:#971019;--d:#971019}
+.c-mars{--c:#17398F;--f:#FFB07A;--d:#0C1F57}
+.c-pride{--c:#0F4C3E;--f:#E6C55C;--d:#0A3A2F}
+.stage .cover{filter:none;box-shadow:none}
+[data-book=hound] .front .c-hound,[data-book=dracula] .front .c-dracula,[data-book=mars] .front .c-mars,[data-book=pride] .front .c-pride{display:block}
+/* На полотні того самого кольору книжку тримає корінець і тінь краю */
+.front::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.05) 4.5%,rgba(0,0,0,.2) 5.4%,transparent 7%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}
+.front{background:rgba(0,0,0,.2)}
 
-  /* ZIP: idle → unzip (смуга) → done (книга) */
-  .zip .aic img, .zip .atx .b { opacity: 0; }
-  .zip .aic img { transform: scale(.5); }
-  .zip .atx .b { transform: translateY(8px); }
-  .zip[data-s="unzip"] .abanner b { transform: scale(.92); }
-  .zip[data-s="done"] .aic svg { opacity: 0; transform: scale(.6); }
-  .zip[data-s="done"] .aic img { opacity: 1; transform: none; }
-  .zip[data-s="done"] .atx .a { opacity: 0; transform: translateY(-8px); }
-  .zip[data-s="done"] .atx .b { opacity: 1; transform: none; }
-  .zip .abar { transition: opacity .3s; opacity: 0; }
-  .zip[data-s="unzip"] .abar { opacity: 1; }
+html:not(.js) .ring .fg,html:not(.js) .deck{display:none}
+html:not(.js) .player{grid-template-columns:minmax(0,1fr)}
+html:not(.js) .top nav{margin-right:auto}
+.shelf{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;justify-content:center;min-width:0}
+.shelf label{position:relative;display:block;width:92px;aspect-ratio:4/5;border-radius:7px;cursor:pointer;transition:transform .2s}
+.shelf label .cover{display:block;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.22),0 6px 14px rgba(0,0,0,.25)}
+.shelf input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.shelf label:has(:checked) .cover{box-shadow:0 0 0 3px var(--cloth),0 0 0 6px var(--foil)}
+.shelf label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:8px;border-radius:7px}
+.shelf label:hover{transform:translateX(-4px)}
+.deck{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:380px;width:100%;justify-self:center}
+.now{flex-wrap:wrap;row-gap:2px;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.now b{font:900 23px/1.15 var(--display)}
+.now b{min-width:0}
+.now span{font-size:16px;color:var(--soft);white-space:nowrap}
+.times{display:flex;justify-content:space-between;font-size:15px;color:var(--soft)}
+.keys{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.keys button{height:48px;min-width:48px;border-radius:24px;border:0;background:var(--panel);padding:0 13px;font-weight:600;font-size:15px;white-space:nowrap}
+.keys button:hover{background:color-mix(in srgb,var(--panel) 82%,var(--ink))}
+.keys .pp{flex:none;width:62px;height:62px;border-radius:50%;background:var(--foil);color:var(--on-foil);padding:0;display:grid;place-items:center}
+.keys .pp:hover{background:var(--foil);filter:brightness(1.07)}
+.pp svg{width:26px;height:26px}
+.pp .b{display:none}.pp[aria-pressed=true] .a{display:none}.pp[aria-pressed=true] .b{display:block}
+.player .tip{grid-column:1/-1;font-size:15px;color:var(--soft)}
 
-  /* Книга без файлів: here → gone (сіра, «Закинуті») → back */
-  .keep .abar i { width: 51%; background: #E53935; transition: background-color .45s; }
-  .keep .atx .b { opacity: 0; }
-  .keep[data-s="gone"] .aic img { filter: grayscale(1) brightness(.7); }
-  .keep[data-s="gone"] .atx .a { opacity: 0; }
-  .keep[data-s="gone"] .atx .b { opacity: 1; }
-  .keep[data-s="gone"] .abar i { background: var(--muted); }
+/* Повзунки */
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer;touch-action:pan-y;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--foil) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--foil) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--ink);margin-top:-9px;border:0}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--ink);border:0}
+.deck input[type=range]{height:28px}
+.deck input[type=range]::-webkit-slider-runnable-track{height:5px}
+.deck input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-6.5px;background:var(--foil)}
+.deck input[type=range]::-moz-range-track{height:5px}
+.deck input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--foil)}
 
-  /* ---------- Дрібніші функції ----------
-     Щільна сітка: широкі картки з міні-візуалом чергуються з вузькими, щоб
-     секція на весь екран не виглядала порожньою. */
-  .more { display: grid; gap: 18px; }
-  .features { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  .feature {
-    background: var(--surface); border-radius: 24px; padding: 22px 24px;
-    display: grid; gap: 6px; align-content: start;
-  }
-  .feature strong { font-weight: 800; font-size: 18px; }
-  .feature > span:not(.f-icon), .f-text > span:not(.f-icon) { color: var(--muted); font-size: 15px; }
-  .f-text { display: grid; gap: 6px; align-content: start; }
-  .f-icon {
-    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; margin-bottom: 6px;
-    background: var(--accent-soft); color: var(--on-accent-soft);
-  }
-  .f-icon svg { width: 22px; height: 22px; }
-  .feature.wide { gap: 20px; }
-  /* Малі картки — значок ліворуч від тексту: так шість карток і решта «І ще»
-     вміщаються в один екран, а не розтягують секцію вище за нього. */
-  .feature:not(.wide) { grid-template-columns: 44px 1fr; column-gap: 14px; row-gap: 2px; padding: 18px 20px; }
-  .feature:not(.wide) .f-icon { grid-row: span 2; margin-bottom: 0; }
-  .feature:not(.wide) strong { align-self: end; font-size: 17px; }
-  .private .f-text { grid-template-columns: 44px 1fr; column-gap: 14px; row-gap: 2px; }
-  .private .f-icon { grid-row: span 2; margin-bottom: 0; }
-  .private .f-text strong { align-self: end; }
-  .f-visual { display: grid; gap: 18px; align-content: center; }
-  .speeds { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
-  .speeds li {
-    font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
-    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted);
-  }
-  .speeds li.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-  /* Еквалайзер — нерухомі повзунки (форма кривої), не «танцюючі» смужки. */
-  .eq { display: flex; gap: 34px; height: 64px; padding-inline: 9px; }
-  .eq i { position: relative; flex: 1; max-width: 10px; border-radius: 999px; background: var(--line); }
-  .eq i::before { content: ""; position: absolute; inset: auto 0 0; height: var(--h); border-radius: inherit; background: var(--accent); }
-  .eq i::after {
-    content: ""; position: absolute; left: 50%; bottom: var(--h); width: 18px; height: 18px; margin: 0 0 -9px -9px;
-    border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface);
-  }
-  .feature.private { background: linear-gradient(135deg, var(--accent-soft), var(--surface) 75%); align-items: center; }
+/* Спільне для розділів */
+section{padding:104px var(--edge)}
+.head{display:grid;gap:18px;max-width:760px}
+.head p{font-size:19px;max-width:36em}
+.band{background:var(--panel)}
+.plus{display:inline-block;font:700 14px/1 var(--body);padding:4px 8px 5px;border-radius:6px;background:var(--foil);color:var(--on-foil);vertical-align:.14em;white-space:nowrap;letter-spacing:0}
+h2 .plus{font-size:17px;padding:6px 10px 7px;vertical-align:.55em}
+.phone{border-radius:30px;overflow:hidden;background:#0c0a0e;border:7px solid #0c0a0e;box-shadow:0 22px 48px rgba(0,0,0,.32)}
+.phone img{width:100%;height:auto;border-radius:22px}
 
-  /* Кнопка Google Play — у стилі офіційного значка: чорна, зі світлою рамкою. */
-  .play-btn {
-    display: inline-flex; align-items: center; gap: 10px; justify-self: start;
-    padding: 8px 20px 8px 14px; border-radius: 10px; text-decoration: none;
-    background: #000; color: #fff; border: 1px solid #A6A6A6;
-    transition: transform .2s, box-shadow .2s;
-  }
-  .play-btn svg { width: 26px; height: 26px; flex: none; }
-  /* Лише прямий нащадок: усередині <small> теж є <span> (пари мов), і загальне
-     правило робило дрібний підпис таким самим великим, як «Google Play». */
-  .play-btn > span { display: grid; font-size: 19px; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
-  .play-btn small { font-size: 10px; font-weight: 600; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
-  .play-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
-  .play-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* Бібліотека */
+.lib{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px 96px;align-items:center}
+.lib .left{display:grid;gap:36px}
+.tree{border-top:2px solid var(--line);max-width:620px}
+.tree li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:58px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tree svg{width:26px;height:26px;color:var(--foil)}
+.tree b{font-weight:600;overflow-wrap:anywhere;line-height:1.3}
+.tree span.m{font-size:16px;color:var(--soft);white-space:nowrap}
+.tree button{border:0;background:var(--foil);color:var(--on-foil);font-weight:700;font-size:16px;border-radius:9px;padding:10px 16px;min-height:44px}
+.zipbar{grid-column:2/-1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.zipbar i{display:block;height:100%;width:0;background:var(--foil)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;max-width:680px}
+.cols p{font-size:17px;color:var(--soft)}
 
-  /* ---------- Трейлер ---------- */
-  .trailer { display: grid; gap: 28px; justify-items: center; text-align: center; }
-  .trailer .row-text { justify-items: center; }
-  .trailer-frame { position: relative; width: min(360px, 86vw); --tint: #7E57C2; }
-  .trailer video {
-    display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 24px;
-    background: #000; box-shadow: var(--shadow);
-  }
-  /* Підказка над трейлером: при наведенні він грає без звуку, дотик вмикає звук. */
-  .trailer-hint {
-    position: absolute; left: 50%; top: 16px; transform: translateX(-50%);
-    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
-    font: inherit; font-size: 13px; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 0;
-    background: rgba(20, 18, 24, 0.72); color: #fff; cursor: pointer;
-    backdrop-filter: blur(8px); transition: opacity .3s, transform .3s;
-  }
-  .trailer-hint svg { width: 16px; height: 16px; fill: currentColor; }
-  .trailer-frame.sound .trailer-hint { opacity: 0; transform: translate(-50%, -8px); pointer-events: none; }
-  .trailer-frame.playing .hint-idle, .trailer-frame:not(.playing) .hint-muted { display: none; }
+/* Швидкість */
+.speeds{margin-top:52px;display:grid;gap:10px}
+.speeds li{display:grid;grid-template-columns:230px minmax(0,1fr) 70px 170px;gap:28px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.speeds b{font:900 22px/1.15 var(--display)}
+.speeds .x{font-weight:700;font-size:20px;text-align:right}
+.speeds .r{font:900 27px/1 var(--display);text-align:right;white-space:nowrap}
 
-  /* ---------- Живі лічильники ----------
-     Бейдж сидить у рамці телефона й виступає за її край, як у відео.
-     У розмітці — кінцеве значення: без JavaScript чи з «менше руху» видно саме його. */
-  .badge {
-    position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 8px;
-    padding: 9px 16px 9px 12px; border-radius: 999px; white-space: nowrap;
-    background: var(--b-bg); color: var(--b-fg);
-    font-size: 22px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-  }
-  .badge svg { width: 22px; height: 22px; flex: none; }
-  .badge small { font-size: 13px; font-weight: 700; opacity: .85; }
-  .badge .needle { transform: rotate(60deg); transform-box: view-box; transform-origin: 12px 15px; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
-  .b-left { left: -14%; }
-  .b-right { right: -14%; }
+/* Пауза */
+.pause{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 96px;align-items:end}
+.pause .out{font:900 clamp(84px,12vw,176px)/.86 var(--display);color:var(--foil);letter-spacing:-.03em;white-space:nowrap}
+.pause .out small{font-size:.36em;letter-spacing:0;margin-left:.12em}
+.pause .ctl{grid-column:1/-1;display:grid;gap:14px}
+.pause .lbl{font-size:20px}
+.pause .lbl b{font-weight:700}
+.scale{display:flex;justify-content:space-between;font-size:15px;color:var(--soft)}
+.seg{display:flex;flex-wrap:wrap;gap:10px;border:0;padding:0;margin:10px 0 0;align-items:center}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span.k{display:block;padding:10px 18px;border-radius:10px;border:2px solid var(--line);font-weight:600;font-size:16px}
+.seg :checked+span.k{background:var(--foil);border-color:var(--foil);color:var(--on-foil)}
+.seg :focus-visible+span.k{outline:3px solid var(--ink);outline-offset:3px}
 
-  /* Відкат після паузи: три смужки — програли, пауза, відмотали назад. */
-  .rewind {
-    display: grid; gap: 26px; width: min(440px, 100%); justify-self: center;
-    background: var(--surface); border-radius: 28px; padding: 30px 28px; box-shadow: var(--shadow);
-  }
-  .rw { display: grid; gap: 10px; --play: 72%; }
-  .rw-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 600; color: var(--muted); }
-  .rw-top b { color: var(--text); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .track { height: 8px; border-radius: 999px; background: var(--line); }
-  .fill { position: relative; height: 100%; border-radius: inherit; background: var(--accent); width: calc(var(--play) - var(--back)); }
-  .head {
-    position: absolute; right: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px;
-    border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--surface);
-  }
+/* Ніч: та сама книга, але світло вимкнено */
+.night{--ink:#F6ECDD;--soft:#CDBFB6;--foil:var(--night-foil);--on-foil:#1A0E08;--line:color-mix(in srgb,var(--cloth) 45%,#4b4450);background:color-mix(in srgb,var(--cloth) 16%,#07060B);color:var(--ink);color-scheme:dark}
+.night .in{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:56px 96px;align-items:center}
+.night .left{display:grid;gap:44px}
+.curve{width:100%;height:auto;overflow:visible}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.steps time{display:block;font:900 27px/1 var(--display);color:var(--foil);margin-bottom:10px}
+.steps h3{margin-bottom:6px}
+.steps p{font-size:16px;color:var(--soft);line-height:1.5}
 
-  /* ---------- Анімації ----------
-     Клас .anim ставить скрипт: без JavaScript усе просто видно, без руху.
-     Поява — це animation з fill-mode backwards: вона діє лише до кінця анімації,
-     а потім елемент повертається до звичайних стилів. Тому наведення (transform
-     на :hover) не конфліктує з появою і не успадковує її затримок. */
-  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
-  @keyframes up { from { opacity: 0; transform: translateY(40px); } }
-  @keyframes phone-in { from { opacity: 0; transform: translateY(70px) rotate(-5deg); } }
-  @keyframes phone-in-2 { from { opacity: 0; transform: translateY(100px) rotate(6deg); } }
-  @keyframes breathe { 0%, 100% { opacity: .35; scale: 1; } 50% { opacity: .6; scale: 1.08; } }
-  @keyframes shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+/* Віджет */
+.wid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:48px 80px;align-items:center}
+.home{position:relative;background:var(--panel);border-radius:28px;padding:34px}
+.wgrid{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 872 614' fill='%23fff' fill-opacity='.07'%3E%3Crect x='0' y='0' width='266' height='181' rx='34'/%3E%3Crect x='303' y='0' width='266' height='181' rx='34'/%3E%3Crect x='606' y='0' width='266' height='181' rx='34'/%3E%3Crect x='0' y='213' width='266' height='181' rx='34'/%3E%3Crect x='303' y='213' width='266' height='181' rx='34'/%3E%3Crect x='606' y='213' width='266' height='181' rx='34'/%3E%3Crect x='0' y='427' width='266' height='181' rx='34'/%3E%3Crect x='303' y='427' width='266' height='181' rx='34'/%3E%3Crect x='606' y='427' width='266' height='181' rx='34'/%3E%3C/svg%3E") 0 0/100% 100%;position:relative;aspect-ratio:872/614;container-type:inline-size}
+.wframe{position:absolute;left:0;top:0;transition:width .3s cubic-bezier(.3,.1,.2,1),height .3s cubic-bezier(.3,.1,.2,1)}
+.wframe.drag{transition:none}
+.wclip{position:absolute;inset:0;border-radius:5.4cqw;overflow:hidden;background:#140809;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.wclip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;opacity:0;transition:opacity .2s;pointer-events:none}
+.wclip img.on{opacity:1}
+.wframe::after{content:"";position:absolute;inset:-7px;border:2.5px solid var(--foil);border-radius:calc(5.4cqw + 7px);pointer-events:none}
+.grip{position:absolute;right:-27px;bottom:-27px;width:52px;height:52px;display:grid;place-items:center;cursor:nwse-resize;touch-action:none;z-index:2}
+.grip::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--foil);border:4px solid var(--panel)}
+.wtext{display:grid;gap:22px}
+.reach{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:88px;border-top:2px solid var(--line);padding-top:30px}
+.reach p{font-size:17px;color:var(--soft);margin-top:8px}
 
-  .anim .hero-text > * { animation: rise .8s cubic-bezier(.2,.7,.2,1) backwards; }
-  .anim .hero-text > :nth-child(2) { animation-delay: .1s; }
-  .anim .hero-text > :nth-child(3) { animation-delay: .2s; }
-  .anim .hero-text > :nth-child(4) { animation-delay: .3s; }
-  .anim .hero-media { animation: rise 1s .15s cubic-bezier(.2,.7,.2,1) backwards; }
-  .anim h1 {
-    background: linear-gradient(100deg, var(--text) 40%, var(--accent) 50%, var(--text) 60%) 0 0 / 200% 100%;
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    animation: rise .8s cubic-bezier(.2,.7,.2,1) backwards, shine 6s 1.2s ease-in-out infinite;
-  }
+/* Статистика */
+.stats{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:48px 72px;align-items:center}
+.pair{display:flex;gap:28px;justify-content:end}
+.pair .phone{width:260px;flex:0 1 auto}
 
-  /* Поява секції: щоразу, як секція заходить на екран (клас .in ставить і знімає скрипт). */
-  .anim .reveal:not(.in):not(.shots):not(.features),
-  .anim .shots.reveal:not(.in) .phone,
-  .anim .features.reveal:not(.in) .feature { opacity: 0; }
-  .anim .reveal.in:not(.shots):not(.features) { animation: up .9s cubic-bezier(.2,.7,.2,1) backwards; }
-  .anim .shots.in .phone { animation: phone-in 1s .1s cubic-bezier(.2,.7,.2,1) backwards; }
-  .anim .shots.in .phone + .phone { animation-name: phone-in-2; animation-delay: .28s; }
-  .anim .features.in .feature { animation: up .7s cubic-bezier(.2,.7,.2,1) backwards; }
-  .anim .features.in .feature:nth-child(2) { animation-delay: .08s; }
-  .anim .features.in .feature:nth-child(3) { animation-delay: .16s; }
-  .anim .features.in .feature:nth-child(4) { animation-delay: .24s; }
-  .anim .features.in .feature:nth-child(5) { animation-delay: .32s; }
-  .anim .features.in .feature:nth-child(6) { animation-delay: .4s; }
-  .anim .features.in .feature:nth-child(7) { animation-delay: .48s; }
-  .anim .features.in .feature:nth-child(8) { animation-delay: .56s; }
+/* Безкоштовно й Plus */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:0 88px;margin-top:52px}
+.plans h3{font:900 30px/1.1 var(--display);padding-bottom:16px;border-bottom:3px solid var(--foil)}
+.plans li{padding:13px 0;border-bottom:1px solid var(--line);line-height:1.4}
+.deal{margin-top:40px;font-size:19px;max-width:44em}
 
-  /* Бейджі вискакують, коли телефон уже приїхав, і далі ледь погойдуються. */
-  @keyframes pop { from { opacity: 0; scale: .5; } }
-  @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
-  .anim .shots.in .badge { animation: pop .55s .75s cubic-bezier(.2,.9,.3,1.4) backwards, bob 4.5s 1.4s ease-in-out infinite; }
-  .anim .shots.in .phone + .phone .badge { animation-delay: .95s, 1.6s; }
-  /* Смужки: програвання до --play, пауза, відкат на --back (голівка на мить біліє). */
-  @keyframes rw-fill { 0% { width: 0; } 50%, 68% { width: var(--play); } 100% { width: calc(var(--play) - var(--back)); } }
-  @keyframes rw-head { 0%, 66% { background: var(--accent); scale: 1; } 72%, 94% { background: #fff; scale: 1.25; } 100% { background: var(--accent); scale: 1; } }
-  .anim .rewind.in .fill { animation: rw-fill 2.2s var(--delay) cubic-bezier(.4,0,.2,1) backwards; }
-  .anim .rewind.in .head { animation: rw-head 2.2s var(--delay) linear backwards; }
+/* Інтернет, відео, фінал */
+.net{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 88px}
+.net dl{display:grid;gap:22px}
+.net dt{font-weight:700;font-size:19px}
+.net dd{color:var(--soft)}
+.end{display:grid;grid-template-columns:320px minmax(0,1fr);gap:48px 96px;align-items:center}
+.end video{width:100%;height:auto;aspect-ratio:9/16;border-radius:24px;background:#0c0a0e;box-shadow:0 22px 48px rgba(0,0,0,.32)}
+.end .go{display:grid;gap:26px;justify-items:start}
+.get{display:flex;gap:32px;align-items:center;flex-wrap:wrap}
+.qr{display:flex;gap:16px;align-items:center;font-size:16px;max-width:300px}
+.qr img{width:112px;height:112px;background:#fff;border-radius:10px;padding:8px;flex:none}
+footer{padding:30px var(--edge) 40px;display:flex;flex-wrap:wrap;gap:12px 32px;font-size:16px;border-top:1px solid var(--line)}
+footer a:first-child{margin-right:auto}
 
-  /* Наведення: лише збільшення, без зсуву — зсунутий телефон тікав з-під курсора
-     і смикався на краю. */
-  .shots .phone { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
-  @media (hover: hover) {
-    .shots .phone:hover { transform: scale(1.04); z-index: 2; }
-  }
+/* Одна поява на сторінку: рамка обкладинки домальовується до вашого місця */
+@media (prefers-reduced-motion:no-preference){
+  .js .ring .fg.go{transition:stroke-dashoffset 1.4s cubic-bezier(.3,.1,.1,1)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  :root,.flip,.face.rear,.wframe,.wclip img,.shelf label{transition:none}
+}
 
-  /* ---------- Прокрутка по секціях ----------
-     Кожна секція — на весь екран, прокрутка доводить до найближчої.
-     На вузьких або низьких екранах секції вищі за екран — там звичайна прокрутка
-     без притягування: на телефоні воно перескакувало посеред читання. */
-  html { scroll-behavior: smooth; }
-  header, .row, .more, .trailer { scroll-snap-align: start; scroll-margin-top: 16px; }
-  footer { scroll-snap-align: end; }
+@media (max-width:1100px){
+  .top nav{display:none}
+  .hero{gap:24px 40px;grid-template-columns:minmax(0,1fr) minmax(0,440px)}
+  .lib,.night .in{gap:48px}
+  .steps{grid-template-columns:1fr 1fr}
+  .speeds li{grid-template-columns:180px minmax(0,1fr) 60px 150px;gap:18px}
+  .reach{grid-template-columns:1fr 1fr}
+  .pair .phone{width:210px}
+  .end{gap:48px}
+}
+@media (max-width:860px){
+  body{font-size:17px}
+  section{padding-block:72px}
+  .top{gap:10px;padding-block:9px}
+  .hero{grid-template-columns:minmax(0,1fr);padding-top:20px;padding-bottom:56px;gap:44px}
+  .hero-text{gap:20px}
+  .lead,.head p,.deal{font-size:18px}
+  .player{grid-template-columns:minmax(0,1fr);max-width:460px;width:100%;justify-self:center}
+  .stage{max-width:300px}
+  .player>*{min-width:0}
+  .shelf{flex-direction:row;order:-1;gap:14px}
+  .shelf label{width:auto;flex:0 1 74px}
+  .shelf label:hover{transform:none}
+  .lib,.night .in,.pause,.wid,.stats,.net,.plans,.end{grid-template-columns:minmax(0,1fr)}
+  .lib .phone,.night .phone{width:270px;justify-self:center}
+  .speeds li{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:16px 0 10px}
+  .speeds input{grid-column:1/-1;order:3}
+  .speeds .x{order:4;text-align:left}
+  .speeds .r{order:2}
+  .pause{gap:32px}
+  .wtext{order:-1}
+  .pair{justify-content:center;gap:16px}
+  .pair .phone{width:46%;border-width:5px;border-radius:22px}
+  .pair .phone img{border-radius:17px}
+  .plans{gap:44px}
+  .end video{max-width:320px;justify-self:center}
+  .end .go{order:-1}
+  .qr{display:none}
+}
+@media (max-width:560px){
+  .top .play{padding:10px 12px;font-size:14px;gap:7px}
+  .brand{font-size:21px;gap:8px}
+  .brand img{width:30px;height:30px;border-radius:8px}
+  .lang{gap:0}
+  .lang button{padding:10px 7px}
+  .cols,.reach{grid-template-columns:1fr;gap:22px}
+  .steps{grid-template-columns:1fr;gap:24px}
+  .steps li{display:grid;grid-template-columns:84px 1fr;gap:0 12px}
+  .steps time{grid-row:span 2;margin:0}
+  .home{padding:26px}
+  .keys button{padding:0 9px}
+  .hero-text .play{width:100%;justify-content:center}
+}
 
-  .dots {
-    position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 10;
-    display: none; flex-direction: column; gap: 12px; padding: 0; margin: 0; list-style: none;
-  }
-  .dots a {
-    display: block; width: 10px; height: 10px; border-radius: 999px;
-    background: var(--line); transition: height .3s cubic-bezier(.2,.7,.2,1), background-color .3s;
-  }
-  .dots a:hover { background: var(--muted); }
-  .dots a[aria-current="true"] { height: 28px; background: var(--accent); }
-
-  footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; display: flex; gap: 16px; flex-wrap: wrap; }
-
-  @media (min-width: 820px) {
-    .page { padding-top: 40px; gap: 72px; }
-    .content { gap: 128px; }
-    .hero { grid-template-columns: 1.15fr 0.85fr; }
-    .hero-media { width: 300px; }
-    .row { grid-template-columns: 1fr 1fr; gap: 64px; }
-    .row.flip .row-text { order: 2; }
-    .showcase { gap: 128px; }
-    .features { grid-template-columns: repeat(3, 1fr); }
-    .feature.wide { grid-column: span 3; grid-template-columns: 1fr 1fr; align-items: center; gap: 28px; }
-    .feature.private { grid-column: span 3; grid-template-columns: 1fr auto; padding: 28px 32px; }
-    .feature.private .play-btn { justify-self: end; }
-  }
-  @media (min-width: 820px) and (min-height: 620px) {
-    html { scroll-snap-type: y mandatory; }
-    /* Пульсація розмитих сяйв дорога для відеокарти телефона — лише тут. */
-    .anim .glow::before { animation: breathe 7s ease-in-out infinite; }
-    .page { gap: 0; padding-block: 0; }
-    .content, .showcase { gap: 0; }
-    header { padding-top: 32px; scroll-margin-top: 0; }
-    .hero { min-height: calc(100svh - 72px); padding-bottom: 48px; }
-    .row, .more, .trailer { min-height: 100svh; align-content: center; padding-block: 48px; scroll-margin-top: 0; }
-    .more { padding-block: 28px; }
-    footer { padding-bottom: 32px; }
-    .dots { display: flex; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .media-toggle { display: none; }
-    .trailer-hint { display: none; }
-    html { scroll-behavior: auto; }
-  }
+@media (pointer:coarse){footer a,.cta a:not(.play){padding:11px 0}.top .brand{padding:7px 0}}
+@media (max-width:380px){.top .play svg{display:none}.top .play{padding:10px}.brand{font-size:19px}.lang button{padding:10px 5px}}
 </style>
 </head>
 <body>
-<div class="page">
-  <header>
-    <div class="app"><img src="icon.png" alt="" width="28" height="28">Sonaris — Audiobooks</div>
-    <div class="lang" role="group" aria-label="Language / Мова">
-      <button type="button" data-lang="uk" aria-pressed="true">UA</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+<a class="skip" href="#main"><span lang="uk">До змісту</span><span lang="en">Skip to content</span></a>
+<header class="top">
+  <a class="brand" href="#main"><img src="icon.png" alt="" width="36" height="36">Sonaris</a>
+  <nav aria-label="Розділи" data-alt-uk="Розділи" data-alt-en="Sections">
+    <a href="#library"><span lang="uk">Бібліотека</span><span lang="en">Library</span></a>
+    <a href="#sleep"><span lang="uk">Таймер сну</span><span lang="en">Sleep timer</span></a>
+    <a href="#widget"><span lang="uk">Віджет</span><span lang="en">Widget</span></a>
+    <a href="#plus"><span lang="uk">Безкоштовно й Plus</span><span lang="en">Free and Plus</span></a>
+    <a href="#video"><span lang="uk">Відео</span><span lang="en">Video</span></a>
+  </nav>
+  <div class="lang js-only" role="group" aria-label="Мова / Language">
+    <button type="button" data-lang="uk" aria-pressed="true" lang="uk-UA">Укр</button>
+    <button type="button" data-lang="en" aria-pressed="false" lang="en-US">Eng</button>
+  </div>
+  <a class="play" href="https://play.google.com/store/apps/details?id=app.resolid3d.sonaris"><svg viewBox="0 0 20 22" fill="currentColor" aria-hidden="true"><path d="M1 1.900v18.200c0 1 1.100 1.600 2 1.100l15.800-9.100c.9-.5.9-1.700 0-2.200L3 .800C2.100.300 1 .900 1 1.900z"/></svg><span>Google Play</span></a>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="hero-text">
+    <h1><span lang="uk">Слухайте книги, які вже у вас є</span><span lang="en">Listen to the books you already have</span></h1>
+    <p class="lead"><span lang="uk">Sonaris грає аудіокниги з теки на вашому Android-телефоні. Він збере з неї бібліотеку, запам’ятає місце в кожній книзі й працюватиме без інтернету.</span><span lang="en">Sonaris plays audiobooks from a folder on your Android phone. It turns the folder into a library, keeps your place in every book and works without internet.</span></p>
+    <div class="cta">
+      <a class="play" href="https://play.google.com/store/apps/details?id=app.resolid3d.sonaris"><svg viewBox="0 0 20 22" fill="currentColor" aria-hidden="true"><path d="M1 1.900v18.200c0 1 1.100 1.600 2 1.100l15.800-9.100c.9-.5.9-1.700 0-2.200L3 .800C2.100.300 1 .900 1 1.900z"/></svg><span><span lang="uk">Завантажити в Google Play</span><span lang="en">Get it on Google Play</span></span></a>
+      <a href="#video"><span lang="uk">Подивитися відео</span><span lang="en">Watch the video</span></a>
     </div>
-  </header>
-
-  <main class="content">
-    <section class="hero">
-      <div class="hero-text">
-        <h1>
-          <span lang="uk">Аудіокниги з вашого телефона — без акаунтів і реклами</span>
-          <span lang="en">Audiobooks from your phone — no accounts, no ads</span>
-        </h1>
-        <p class="lead">
-          <span lang="uk">Sonaris грає аудіокниги, які вже лежать у вас на телефоні. Пам'ятає, де ви зупинились, і допомагає заснути під книгу, не втративши місця.</span>
-          <span lang="en">Sonaris plays the audiobooks already on your phone. It remembers where you stopped and lets you fall asleep to a book without losing your place.</span>
-        </p>
-        <ul class="chips">
-          <li>MP3 · M4A · M4B · Opus</li>
-          <li><span lang="uk">Офлайн</span><span lang="en">Offline</span></li>
-          <li><span lang="uk">Без акаунтів</span><span lang="en">No accounts</span></li>
-          <li><span lang="uk">Без реклами</span><span lang="en">No ads</span></li>
-        </ul>
-        <div class="cta">
-          <a class="play-btn" href="https://play.google.com/store/apps/details?id=app.resolid3d.sonaris" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M3.6 2.2 13.4 12l-9.8 9.8c-.3-.2-.5-.6-.5-1.1V3.3c0-.5.2-.9.5-1.1z"/><path fill="#34A853" d="M3.6 2.2 13.4 12l3.2-3.2L5.1 2.3c-.5-.3-1.1-.3-1.5-.1z"/><path fill="#EA4335" d="M3.6 21.8 13.4 12l3.2 3.2-11.5 6.5c-.5.3-1.1.3-1.5.1z"/><path fill="#FBBC04" d="M16.6 8.8 13.4 12l3.2 3.2 3.7-2.1c.8-.5.8-1.7 0-2.2z"/></svg>
-            <span><small><span lang="uk">Завантажте з</span><span lang="en">Get it on</span></small>Google Play</span>
-          </a>
-          <a href="#trailer"><span lang="uk">Дивитись відео →</span><span lang="en">Watch the video →</span></a>
-        </div>
+    <p class="small"><span lang="uk">Без акаунта й без реклами. Android 8.0 або новіший.</span><span lang="en">No account and no ads. Android 8.0 or newer.</span></p>
+  </div>
+  <div class="player" role="group" aria-label="Демонстрація плеєра" data-alt-uk="Демонстрація плеєра" data-alt-en="Player demo">
+    <div class="stage">
+      <div class="flip">
+        <div class="face front"><div class="cover c-hound" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <g fill="var(--d)" transform="translate(200 300)"><path d="M0-6C24-6 32 14 48 30 62 45 52 70 30 68 18 67 10 60 0 60S-18 67-30 68C-52 70-62 45-48 30-32 14-24-6 0-6Z"/><ellipse cx="-23" cy="-46" rx="17" ry="26" transform="rotate(-6 -23 -46)"/><ellipse cx="23" cy="-46" rx="17" ry="26" transform="rotate(6 23 -46)"/><ellipse cx="-61" cy="-13" rx="15" ry="23" transform="rotate(-24 -61 -13)"/><ellipse cx="61" cy="-13" rx="15" ry="23" transform="rotate(24 61 -13)"/>
+  <path d="M-31-78l5-15 7 14zM31-78l-5-15-7 14zM-76-36l-3-15 12 9zM76-36l3-15-12 9z"/></g></svg><div class="t"><span lang="uk">Собака Баскервілів</span><span lang="en">The Hound of the Baskervilles</span></div><div class="a"><span lang="uk">Артур Конан Дойл</span><span lang="en">Arthur Conan Doyle</span></div></div>
+          <div class="cover c-dracula" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <g fill="var(--c)" transform="translate(200 290)"><path d="M0-22 9-40 15-22C22-20 24-12 26-4 44-34 74-44 104-36 92-22 92-6 98 14 84 4 72 6 66 24 56 10 42 12 34 28 26 20 16 26 0 56Z"/><path d="M0-22-9-40-15-22C-22-20-24-12-26-4-44-34-74-44-104-36-92-22-92-6-98 14-84 4-72 6-66 24-56 10-42 12-34 28-26 20-16 26 0 56Z"/></g></svg><div class="t"><span lang="uk">Дракула</span><span lang="en">Dracula</span></div><div class="a"><span lang="uk">Брем Стокер</span><span lang="en">Bram Stoker</span></div></div>
+          <div class="cover c-mars" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <clipPath id="pl3"><circle cx="200" cy="292" r="116"/></clipPath>
+  <g clip-path="url(#pl3)"><path d="M84 254C112 236 140 250 158 240 182 228 196 246 190 264 184 284 206 292 200 314 194 336 168 330 158 312 146 292 112 300 84 292Z" fill="var(--d)"/><path d="M226 330C250 318 276 330 322 312V372C290 372 268 392 244 378 224 366 210 340 226 330Z" fill="var(--d)"/><path d="M236 226C256 212 280 224 300 218 318 214 330 236 330 250 304 246 290 262 266 256 246 252 226 240 236 226Z" fill="var(--d)"/><path d="M146 172H254C244 196 226 190 206 198 186 204 160 198 146 172Z" fill="var(--c)"/><path d="M196 306 236 336M200 262 238 236M168 326 190 412M262 256 256 324" stroke="var(--d)" stroke-width="4" fill="none"/></g>
+  <circle cx="66" cy="196" r="17" fill="var(--f)"/><circle cx="341" cy="381" r="11" fill="var(--f)"/></svg><div class="t"><span lang="uk">Принцеса Марса</span><span lang="en">A Princess of Mars</span></div><div class="a"><span lang="uk">Едґар Райс Барроуз</span><span lang="en">Edgar Rice Burroughs</span></div></div>
+          <div class="cover c-pride" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><path d="M200 388V162" transform="rotate(-62 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(0 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(62 200 388)" stroke="var(--f)" stroke-width="2.4"/><g transform="translate(200 388) rotate(-62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-18.666666666666664) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(18.66666666666667) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g>
+  <path d="M200 402C184 384 186 362 193 348 188 336 192 324 202 324 209 324 212 330 218 334 211 336 208 340 208 348 216 364 216 386 200 402Z" fill="var(--f)" stroke="var(--c)" stroke-width="4"/></svg><div class="t"><span lang="uk">Гордість і упередження</span><span lang="en">Pride and Prejudice</span></div><div class="a"><span lang="uk">Джейн Остін</span><span lang="en">Jane Austen</span></div></div></div>
+        <div class="face rear"><ul id="chapters"></ul></div>
       </div>
-      <div class="hero-media glow">
-        <div class="phone">
-          <video id="hero-video" src="media/cover-flip.mp4" poster="media/cover-flip.webp"
-                 muted loop playsinline preload="auto" width="540" height="1090"
-                 data-alt-uk="Плеєр: обкладинка перевертається, під нею список глав"
-                 data-alt-en="Player: the cover flips over to reveal the chapter list"></video>
-          <button type="button" class="media-toggle" id="hero-toggle" aria-pressed="false" aria-label="Pause / Пауза">
-            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
-            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <div class="showcase">
-      <section class="row">
-        <div class="row-text">
-          <span class="eyebrow"><span lang="uk">Бібліотека з папки</span><span lang="en">Library from a folder</span></span>
-          <h2><span lang="uk">Кожна підпапка — книга</span><span lang="en">Each subfolder is a book</span></h2>
-          <p>
-            <span lang="uk">Вкажіть папку з аудіокнигами — і бібліотека готова. Серії збираються самі й показують, скільки книг уже прослухано. Сіткою чи списком, з фільтрами «Слухаю», «Нещодавні», «Прослухані».</span>
-            <span lang="en">Point Sonaris at your audiobook folder and the library is ready. Series group themselves and show how many books you’ve finished. Grid or list, with Listening, Recent and Finished filters.</span>
-          </p>
-        </div>
-        <div class="shots glow" style="--tint:#7E57C2">
-          <div class="phone"><img src="media/library-grid.webp" width="540" height="1101" loading="lazy"
-               data-alt-uk="Бібліотека сіткою: Дракула, серії Барсум і Шерлок Голмс"
-               data-alt-en="Library grid: Dracula and the Barsoom and Sherlock Holmes series" alt="">
-            <div class="badge b-left" style="--b-bg:#4F378B;--b-fg:#EADDFF;top:22%" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v14M9 19V8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v11M15.5 6.5l3-.8a1 1 0 0 1 1.2.7l3 11.2M3 19h18"/></svg><span data-counter="int" data-to="13">13</span><small><span lang="uk">книг</span><span lang="en">books</span></small></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="row flip">
-        <div class="row-text">
-          <span class="eyebrow"><span lang="uk">Колір з обкладинки</span><span lang="en">Cover colours</span></span>
-          <h2><span lang="uk">Плеєр вдягає кольори книги</span><span lang="en">The player wears the cover’s colours</span></h2>
-          <p>
-            <span lang="uk">Фон, прогрес і рамка беруть колір з обкладинки, тож кожна книга виглядає по-своєму. Рамка навколо обкладинки — це прогрес усієї книги. А швидкість кожна книга тримає свою.</span>
-            <span lang="en">The background, progress bar and frame take their colour from the cover, so every book looks like itself. The frame around the cover is the progress of the whole book. And each book keeps its own speed.</span>
-          </p>
-        </div>
-        <div class="shots pair glow" style="--tint:#C62828">
-          <div class="phone"><img src="media/player-baskervilles.webp" width="540" height="1101" loading="lazy"
-               data-alt-uk="Плеєр у червоно-золотих тонах «Собаки Баскервілів»"
-               data-alt-en="Player in the red and gold of The Hound of the Baskervilles" alt=""></div>
-          <div class="phone"><img src="media/player-dracula.webp" width="540" height="1101" loading="lazy"
-               data-alt-uk="Плеєр «Дракули»: рамка прогресу заповнена наполовину, швидкість 1.4×"
-               data-alt-en="Dracula player: the progress frame half full, speed 1.4×" alt="">
-            <div class="badge b-right" style="--b-bg:#D0BAFF;--b-fg:#21182F;bottom:18%" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.5 18a9 9 0 1 1 15 0"/><path class="needle" d="M12 15V8"/></svg><span data-counter="steps" data-steps="1.0×|1.2×|1.4×">1.4×</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="row">
-        <div class="row-text">
-          <span class="eyebrow"><span lang="uk">Віджет</span><span lang="en">Widget</span></span>
-          <h2><span lang="uk">Книга — просто на головному екрані</span><span lang="en">Your book, right on the home screen</span></h2>
-          <p>
-            <span lang="uk">Віджет будь-якого розміру. Кольори бере з обкладинки, а кнопки налаштовуєте ви.</span><span lang="en">A widget in any size. It takes its colours from the cover, and the buttons are yours to set.</span>
-          </p>
-        </div>
-        <div class="wbox">
-          <div class="wbooks" role="group" aria-label="Книга / Book">
-            <button type="button" data-w="0" aria-pressed="true" style="--dot:#E53935"><i></i><span lang="uk">Собака Баскервілів</span><span lang="en">The Hound of the Baskervilles</span></button>
-            <button type="button" data-w="1" aria-pressed="false" style="--dot:#C9A227"><i></i><span lang="uk">Талісман</span><span lang="en">The Talisman</span></button>
-          </div>
-          <div class="wstage">
-            <div class="wgrid">
-              <div class="wframe" id="wframe" data-size="large" role="img"
-                   data-alt-uk="Віджет Sonaris змінює вигляд залежно від розміру" data-alt-en="The Sonaris widget changes its layout with its size">
-                <div class="wclip">
-              <img src="media/widget-small-hound.webp" alt="" data-k="small" data-b="hound" loading="lazy">
-              <img src="media/widget-small-talisman.webp" alt="" data-k="small" data-b="talisman" loading="lazy">
-              <img src="media/widget-square-hound.webp" alt="" data-k="square" data-b="hound" loading="lazy">
-              <img src="media/widget-square-talisman.webp" alt="" data-k="square" data-b="talisman" loading="lazy">
-              <img src="media/widget-medium-hound.webp" alt="" data-k="medium" data-b="hound" loading="lazy">
-              <img src="media/widget-medium-talisman.webp" alt="" data-k="medium" data-b="talisman" loading="lazy">
-              <img src="media/widget-large-hound.webp" alt="" data-k="large" data-b="hound" loading="lazy">
-              <img src="media/widget-large-talisman.webp" alt="" data-k="large" data-b="talisman" loading="lazy">
-              <img src="media/widget-strip-hound.webp" alt="" data-k="strip" data-b="hound" loading="lazy">
-              <img src="media/widget-strip-talisman.webp" alt="" data-k="strip" data-b="talisman" loading="lazy">
-                </div>
-                <i></i><i></i><i></i>
-              </div>
-            </div>
-          </div>
-          <p class="wcap" id="wcap" aria-live="polite">
-            <span data-k="small" hidden><b><span lang="uk">Найменший</span><span lang="en">Smallest</span></b> — <span lang="uk">кнопка й кільце прогресу</span><span lang="en">a button and a progress ring</span></span>
-            <span data-k="square" hidden><b><span lang="uk">Квадратний</span><span lang="en">Square</span></b> — <span lang="uk">обкладинка з кільцем прогресу</span><span lang="en">the cover with a progress ring</span></span>
-            <span data-k="medium" hidden><b><span lang="uk">Середній</span><span lang="en">Medium</span></b> — <span lang="uk">глава, час і кнопки</span><span lang="en">chapter, times and buttons</span></span>
-            <span data-k="large" hidden><b><span lang="uk">Великий</span><span lang="en">Large</span></b> — <span lang="uk">усе разом</span><span lang="en">everything at once</span></span>
-            <span data-k="strip" hidden><b><span lang="uk">Смужка</span><span lang="en">Strip</span></b> — <span lang="uk">назва, залишок і кнопка</span><span lang="en">title, time left and a button</span></span>
-          </p>
-        </div>
-      </section>
-      <section class="row flip">
-        <div class="row-text">
-          <span class="eyebrow"><span lang="uk">Глави</span><span lang="en">Chapters</span></span>
-          <h2><span lang="uk">Глави M4B — прямо з файлу</span><span lang="en">M4B chapters, straight from the file</span></h2>
-          <p>
-            <span lang="uk">Торкніться обкладинки — вона перевернеться, а під нею список глав і опис книги. Поточна глава підсвічена, до будь-якої — один дотик.</span>
-            <span lang="en">Tap the cover and it flips over to show the chapter list and the book’s description. The current chapter is highlighted; any other is one tap away.</span>
-          </p>
-        </div>
-        <div class="shots glow" style="--tint:#1E88E5">
-          <div class="phone"><img src="media/chapters.webp" width="540" height="1101" loading="lazy"
-               data-alt-uk="Список глав «Принцеси Марса» на звороті обкладинки"
-               data-alt-en="Chapter list of A Princess of Mars on the back of the cover" alt="">
-            <div class="badge b-right" style="--b-bg:#0D3A63;--b-fg:#D6E8FF;bottom:24%" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span data-counter="int" data-to="29">29</span><small><span lang="uk">глав</span><span lang="en">chapters</span></small></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="row">
-        <div class="row-text">
-          <span class="eyebrow"><span lang="uk">Таймер сну</span><span lang="en">Sleep timer</span></span>
-          <h2><span lang="uk">Засинайте під книгу — місце не загубиться</span><span lang="en">Fall asleep to a book without losing your place</span></h2>
-          <p>
-            <span lang="uk">Таймер плавно стишує звук, а наступного разу плеєр відмотає назад те, що ви могли проспати. Кожне прослуховування лишається в історії — з часом, главами й позначкою місяця, якщо спрацював таймер.</span>
-            <span lang="en">The timer fades the sound out, and next time you press play it rewinds what you might have slept through. Every session stays in the history — with times, chapters and a moon when the timer stopped it.</span>
-          </p>
-        </div>
-        <div class="shots glow" style="--tint:#8E24AA">
-          <div class="phone"><img src="media/history.webp" width="540" height="1101" loading="lazy"
-               data-alt-uk="Історія прослуховування «Дракули» по днях"
-               data-alt-en="Day-by-day listening history for Dracula" alt="">
-            <div class="badge b-left" style="--b-bg:#674FA5;--b-fg:#F3EDF9;top:26%" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span data-counter="clock" data-from="1789" data-dur="2200">00:00</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="row flip">
-        <div class="row-text">
-          <span class="eyebrow"><span lang="uk">Відкат після паузи</span><span lang="en">Rewind after pause</span></span>
-          <h2><span lang="uk">Що довша пауза — то далі назад</span><span lang="en">The longer the pause, the further back</span></h2>
-          <p>
-            <span lang="uk">Повернулись до книги — і кілька секунд прокручуються назад, щоб згадати, на чому зупинились. Після короткої паузи ледь-ледь, наступного дня — помітніше. Пороги й секунди налаштовуються.</span><span lang="en">Come back to a book and it steps back a few seconds so you can pick up the thread. Barely after a short pause, more the next day. Thresholds and seconds are adjustable.</span>
-          </p>
-        </div>
-        <div class="rewind glow" style="--tint:#4F378B" aria-hidden="true">
-          <div class="rw" style="--back:7%;--delay:0ms">
-            <div class="rw-top"><span><span lang="uk">Пауза кілька хвилин</span><span lang="en">A few minutes’ pause</span></span><b>−<span data-counter="int" data-to="5" data-delay="1500" data-dur="500">5</span><span lang="uk">&nbsp;с</span><span lang="en">&nbsp;s</span></b></div>
-            <div class="track"><div class="fill"><i class="head"></i></div></div>
-          </div>
-          <div class="rw" style="--back:18%;--delay:350ms">
-            <div class="rw-top"><span><span lang="uk">Пауза понад годину</span><span lang="en">Over an hour</span></span><b>−<span data-counter="int" data-to="15" data-delay="1850" data-dur="500">15</span><span lang="uk">&nbsp;с</span><span lang="en">&nbsp;s</span></b></div>
-            <div class="track"><div class="fill"><i class="head"></i></div></div>
-          </div>
-          <div class="rw" style="--back:34%;--delay:700ms">
-            <div class="rw-top"><span><span lang="uk">Наступного дня</span><span lang="en">The next day</span></span><b>−<span data-counter="int" data-to="30" data-delay="2200" data-dur="500">30</span><span lang="uk">&nbsp;с</span><span lang="en">&nbsp;s</span></b></div>
-            <div class="track"><div class="fill"><i class="head"></i></div></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="row">
-        <div class="row-text">
-          <span class="eyebrow"><span lang="uk">Статистика</span><span lang="en">Statistics</span></span>
-          <h2><span lang="uk">Скільки слухаєте — і за скільки дочитали</span><span lang="en">How much you listen — and how long each book took</span></h2>
-          <p>
-            <span lang="uk">Час за день, тиждень, місяць і рік, серія днів поспіль і графік. А в прослуханих книгах видно, за скільки днів ви кожну подужали.</span>
-            <span lang="en">Time per day, week, month and year, your streak and a chart. And finished books show how many days each one took.</span>
-          </p>
-        </div>
-        <div class="shots pair glow" style="--tint:#5E35B1">
-          <div class="phone"><img src="media/stats.webp" width="540" height="1101" loading="lazy"
-               data-alt-uk="Статистика: усього 41 год 34 хв, серія 15 днів, графік по днях"
-               data-alt-en="Statistics: 41 h 34 min total, a 15-day streak and a daily chart" alt="">
-            <div class="badge b-left" style="--b-bg:#D0BAFF;--b-fg:#21182F;top:14%" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6" rx="1.5"/></svg><span data-counter="duration" data-to="2494" data-dur="1600">41 h 34 min</span></div>
-          </div>
-          <div class="phone"><img src="media/finished.webp" width="540" height="1101" loading="lazy"
-               data-alt-uk="Прослухані книги з позначкою «Прослухано за 37 днів»"
-               data-alt-en="Finished books, each marked “Listened in N days”" alt="">
-            <div class="badge b-left" style="--b-bg:#4F378B;--b-fg:#EADDFF;bottom:16%" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/></svg><span data-counter="int" data-to="15" data-delay="1300">15</span><small><span lang="uk">днів поспіль</span><span lang="en">day streak</span></small></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="row flip">
-        <div class="row-text">
-          <span class="eyebrow"><span lang="uk">Архіви</span><span lang="en">Archives</span></span>
-          <h2><span lang="uk">ZIP розпакує, прогрес збереже</span><span lang="en">Unzips books, keeps your progress</span></h2>
-          <p>
-            <span lang="uk">Книга прийшла архівом — Sonaris знайде ZIP у папці й розпакує в окрему теку, навіть із кириличними назвами. А якщо файлів не стало, книга не зникне: прослухана лишиться в «Завершених», розпочата — в «Закинутих», з прогресом і закладками. Повернете теку — повернеться й книга.</span><span lang="en">Got a book as a ZIP? Sonaris finds it in the folder and unpacks it into its own folder — Cyrillic names included. And if the files disappear, the book doesn’t: a finished one stays in Finished, a started one in Abandoned, with progress and bookmarks. Bring the folder back and the book returns.</span>
-          </p>
-        </div>
-        <div class="arch" aria-hidden="true">
-          <div class="acard zip" data-s="idle">
-            <div class="acap"><span lang="uk">ZIP-архів</span><span lang="en">ZIP archive</span></div>
-            <div class="abanner"><span class="bn-a"><span><span lang="uk">Знайдено 1 ZIP-архів</span><span lang="en">1 ZIP archive found</span></span><b><span lang="uk">Розпакувати</span><span lang="en">Unpack</span></b></span><span class="bn-b">✓&nbsp;<span lang="uk">Розпаковано 1 архів</span><span lang="en">1 archive unpacked</span></span></div>
-            <div class="arow">
-              <div class="aic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg><img src="media/cover-scarlet.webp" alt=""></div>
-              <div class="atx">
-                <div class="a"><strong>studyinscarlet_librivox.zip</strong><span class="zmeta">98 <span lang="uk">МБ</span><span lang="en">MB</span></span></div>
-                <div class="b"><strong>A Study in Scarlet</strong><span>Arthur Conan Doyle · 4 <span lang="uk">год</span><span lang="en">h</span> 13 <span lang="uk">хв</span><span lang="en">min</span></span></div>
-              </div>
-            </div>
-            <div class="abar"><i></i></div>
-          </div>
-          <div class="acard keep" data-s="here">
-            <div class="acap"><span lang="uk">Файлів не стало</span><span lang="en">Files gone</span></div>
-            <div class="achips"><span class="c-here on"><span lang="uk">Слухаю</span><span lang="en">Listening</span></span><span><span lang="uk">Завершені</span><span lang="en">Finished</span></span><span class="c-gone"><span lang="uk">Закинуті</span><span lang="en">Abandoned</span></span></div>
-            <div class="arow">
-              <div class="aic"><img src="media/cover-dracula.webp" alt=""></div>
-              <div class="atx">
-                <div class="a"><strong>Dracula</strong><span>Bram Stoker · 51%</span></div>
-                <div class="b"><strong>Dracula</strong><span><span lang="uk">Файлів немає · прогрес 51% збережено</span><span lang="en">Files gone · 51% progress kept</span></span></div>
-              </div>
-            </div>
-            <div class="abar"><i></i></div>
-          </div>
-        </div>
-      </section>
+      <svg class="ring" viewBox="0 0 400 500" aria-hidden="true"><path class="bg" d="M200 4H374A22 22 0 0 1 396 26V474A22 22 0 0 1 374 496H26A22 22 0 0 1 4 474V26A22 22 0 0 1 26 4Z"/><path class="fg" d="M200 4H374A22 22 0 0 1 396 26V474A22 22 0 0 1 374 496H26A22 22 0 0 1 4 474V26A22 22 0 0 1 26 4Z"/><path class="cut"/></svg>
     </div>
-
-    <section class="more">
-      <h2><span lang="uk">І ще</span><span lang="en">And also</span></h2>
-      <div class="features">
-        <div class="feature wide">
-          <div class="f-text">
-            <strong><span lang="uk">Швидкість і звук на книгу</span><span lang="en">Speed and sound per book</span></strong>
-            <span><span lang="uk">Своя швидкість, тональність і еквалайзер для кожної книги — перемкнулись на іншу, і вона звучить так, як ви її налаштували.</span><span lang="en">Each book keeps its own speed, pitch and equalizer — switch books and each one sounds the way you set it.</span></span>
-          </div>
-          <div class="f-visual" aria-hidden="true">
-            <ul class="speeds"><li>0.8×</li><li>1.0×</li><li>1.2×</li><li class="on">1.4×</li><li>1.6×</li><li>2.0×</li></ul>
-            <div class="eq"><i style="--h:62%;--i:0"></i><i style="--h:48%;--i:1"></i><i style="--h:36%;--i:2"></i><i style="--h:52%;--i:3"></i><i style="--h:70%;--i:4"></i></div>
-          </div>
-        </div>
-        <div class="feature">
-          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg></span>
-          <strong><span lang="uk">Закладки з нотатками</span><span lang="en">Bookmarks with notes</span></strong>
-          <span><span lang="uk">Дотик — список, довгий дотик — нова закладка просто зараз.</span><span lang="en">Tap for the list, long-press to drop one right now.</span></span>
-        </div>
-        <div class="feature">
-          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.5" height="6" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6" rx="1.5"/></svg></span>
-          <strong><span lang="uk">Кнопки навушників</span><span lang="en">Headset buttons</span></strong>
-          <span><span lang="uk">Один, два, три натиски чи утримання — кожному своя дія.</span><span lang="en">One, two, three presses or a hold — each with its own action.</span></span>
-        </div>
-        <div class="feature">
-          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path stroke-linecap="round" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg></span>
-          <strong><span lang="uk">Сповіщення й екран блокування</span><span lang="en">Notification and lock screen</span></strong>
-          <span><span lang="uk">Пауза, перемотка й обкладинка — у шторці й на екрані блокування.</span><span lang="en">Pause, skip and the cover — in the shade and on the lock screen.</span></span>
-        </div>
-        <div class="feature wide private">
-          <div class="f-text">
-            <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></span>
-            <strong><span lang="uk">Усе лишається на телефоні</span><span lang="en">Everything stays on your phone</span></strong>
-            <span><span lang="uk">Без акаунтів і реклами. В інтернет застосунок ходить, лише коли ви самі шукаєте обкладинку чи опис. Докладно — у <a href="privacy/">політиці конфіденційності</a>.</span><span lang="en">No accounts, no ads. The app goes online only when you search for a cover or description. Details are in the <a href="privacy/">privacy policy</a>.</span></span>
-          </div>
-          <a class="play-btn" href="https://play.google.com/store/apps/details?id=app.resolid3d.sonaris" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M3.6 2.2 13.4 12l-9.8 9.8c-.3-.2-.5-.6-.5-1.1V3.3c0-.5.2-.9.5-1.1z"/><path fill="#34A853" d="M3.6 2.2 13.4 12l3.2-3.2L5.1 2.3c-.5-.3-1.1-.3-1.5-.1z"/><path fill="#EA4335" d="M3.6 21.8 13.4 12l3.2 3.2-11.5 6.5c-.5.3-1.1.3-1.5.1z"/><path fill="#FBBC04" d="M16.6 8.8 13.4 12l3.2 3.2 3.7-2.1c.8-.5.8-1.7 0-2.2z"/></svg>
-            <span><small><span lang="uk">Завантажте з</span><span lang="en">Get it on</span></small>Google Play</span>
-          </a>
-        </div>
+    <fieldset class="shelf js-only"><legend class="sr"><span lang="uk">Виберіть книгу</span><span lang="en">Choose a book</span></legend><label><input type="radio" name="book" value="hound" checked><span class="sr"><span lang="uk">Собака Баскервілів</span><span lang="en">The Hound of the Baskervilles</span></span><div class="cover c-hound" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <g fill="var(--d)" transform="translate(200 300)"><path d="M0-6C24-6 32 14 48 30 62 45 52 70 30 68 18 67 10 60 0 60S-18 67-30 68C-52 70-62 45-48 30-32 14-24-6 0-6Z"/><ellipse cx="-23" cy="-46" rx="17" ry="26" transform="rotate(-6 -23 -46)"/><ellipse cx="23" cy="-46" rx="17" ry="26" transform="rotate(6 23 -46)"/><ellipse cx="-61" cy="-13" rx="15" ry="23" transform="rotate(-24 -61 -13)"/><ellipse cx="61" cy="-13" rx="15" ry="23" transform="rotate(24 61 -13)"/>
+  <path d="M-31-78l5-15 7 14zM31-78l-5-15-7 14zM-76-36l-3-15 12 9zM76-36l3-15-12 9z"/></g></svg><div class="t"><span lang="uk">Собака Баскервілів</span><span lang="en">The Hound of the Baskervilles</span></div><div class="a"><span lang="uk">Артур Конан Дойл</span><span lang="en">Arthur Conan Doyle</span></div></div></label>
+      <label><input type="radio" name="book" value="dracula"><span class="sr"><span lang="uk">Дракула</span><span lang="en">Dracula</span></span><div class="cover c-dracula" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <g fill="var(--c)" transform="translate(200 290)"><path d="M0-22 9-40 15-22C22-20 24-12 26-4 44-34 74-44 104-36 92-22 92-6 98 14 84 4 72 6 66 24 56 10 42 12 34 28 26 20 16 26 0 56Z"/><path d="M0-22-9-40-15-22C-22-20-24-12-26-4-44-34-74-44-104-36-92-22-92-6-98 14-84 4-72 6-66 24-56 10-42 12-34 28-26 20-16 26 0 56Z"/></g></svg><div class="t"><span lang="uk">Дракула</span><span lang="en">Dracula</span></div><div class="a"><span lang="uk">Брем Стокер</span><span lang="en">Bram Stoker</span></div></div></label>
+      <label><input type="radio" name="book" value="mars"><span class="sr"><span lang="uk">Принцеса Марса</span><span lang="en">A Princess of Mars</span></span><div class="cover c-mars" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <clipPath id="pl7"><circle cx="200" cy="292" r="116"/></clipPath>
+  <g clip-path="url(#pl7)"><path d="M84 254C112 236 140 250 158 240 182 228 196 246 190 264 184 284 206 292 200 314 194 336 168 330 158 312 146 292 112 300 84 292Z" fill="var(--d)"/><path d="M226 330C250 318 276 330 322 312V372C290 372 268 392 244 378 224 366 210 340 226 330Z" fill="var(--d)"/><path d="M236 226C256 212 280 224 300 218 318 214 330 236 330 250 304 246 290 262 266 256 246 252 226 240 236 226Z" fill="var(--d)"/><path d="M146 172H254C244 196 226 190 206 198 186 204 160 198 146 172Z" fill="var(--c)"/><path d="M196 306 236 336M200 262 238 236M168 326 190 412M262 256 256 324" stroke="var(--d)" stroke-width="4" fill="none"/></g>
+  <circle cx="66" cy="196" r="17" fill="var(--f)"/><circle cx="341" cy="381" r="11" fill="var(--f)"/></svg><div class="t"><span lang="uk">Принцеса Марса</span><span lang="en">A Princess of Mars</span></div><div class="a"><span lang="uk">Едґар Райс Барроуз</span><span lang="en">Edgar Rice Burroughs</span></div></div></label>
+      <label><input type="radio" name="book" value="pride"><span class="sr"><span lang="uk">Гордість і упередження</span><span lang="en">Pride and Prejudice</span></span><div class="cover c-pride" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><path d="M200 388V162" transform="rotate(-62 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(0 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(62 200 388)" stroke="var(--f)" stroke-width="2.4"/><g transform="translate(200 388) rotate(-62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-18.666666666666664) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(18.66666666666667) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g>
+  <path d="M200 402C184 384 186 362 193 348 188 336 192 324 202 324 209 324 212 330 218 334 211 336 208 340 208 348 216 364 216 386 200 402Z" fill="var(--f)" stroke="var(--c)" stroke-width="4"/></svg><div class="t"><span lang="uk">Гордість і упередження</span><span lang="en">Pride and Prejudice</span></div><div class="a"><span lang="uk">Джейн Остін</span><span lang="en">Jane Austen</span></div></div></label></fieldset>
+    <div class="deck">
+      <div class="now"><b data-k="hound"><span lang="uk">Собака Баскервілів</span><span lang="en">The Hound of the Baskervilles</span></b><b data-k="dracula" hidden><span lang="uk">Дракула</span><span lang="en">Dracula</span></b><b data-k="mars" hidden><span lang="uk">Принцеса Марса</span><span lang="en">A Princess of Mars</span></b><b data-k="pride" hidden><span lang="uk">Гордість і упередження</span><span lang="en">Pride and Prejudice</span></b><span id="ch" class="num"><span lang="uk">Глава 4 з 15</span><span lang="en">Chapter 4 of 15</span></span></div>
+      <div class="js-only"><input type="range" id="seek" min="0" max="100" value="0" step="1" aria-label="Місце в главі" data-alt-uk="Місце в главі" data-alt-en="Position in chapter"><div class="times num"><span id="t0"></span><span id="t1"></span></div></div>
+      <div class="keys js-only">
+        <button type="button" id="turn" aria-pressed="false"><span lang="uk">Глави</span><span lang="en">Chapters</span></button>
+        <button type="button" id="bk" aria-label="30 секунд назад" data-alt-uk="30 секунд назад" data-alt-en="Back 30 seconds">−30</button>
+        <button type="button" id="pp" class="pp" aria-pressed="false" aria-label="Грати" data-alt-uk="Грати" data-alt-en="Play"><svg class="a" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.2v15.6c0 .8.9 1.3 1.6.9l12-7.8a1 1 0 0 0 0-1.8l-12-7.8C7.900 2.900 7 3.400 7 4.200z"/></svg><svg class="b" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg></button>
+        <button type="button" id="fw" aria-label="30 секунд вперед" data-alt-uk="30 секунд вперед" data-alt-en="Forward 30 seconds">+30</button>
+        <span id="pct" class="num" style="min-width:3.4em;text-align:right;font-weight:700">23%</span>
       </div>
-    </section>
+      <div class="times num"><span id="heard"></span><span id="left"></span></div>
+    </div>
+    <p class="tip js-only"><span lang="uk">Рамка показує прогрес усієї книги, кольори йдуть з обкладинки, як у застосунку. Виберіть іншу книгу. Демо без звуку, час іде в 60 разів швидше.</span><span lang="en">The frame is your progress through the whole book, and the colours come from the cover, as in the app. Pick another book. The demo is silent and runs 60 times faster.</span></p>
+  </div>
+</section>
 
-    <section class="trailer" id="trailer">
-      <div class="row-text">
-        <span class="eyebrow"><span lang="uk">Відео</span><span lang="en">Video</span></span>
-        <h2><span lang="uk">Sonaris за хвилину</span><span lang="en">Sonaris in a minute</span></h2>
-      </div>
-      <div class="trailer-frame glow" id="trailer-frame">
-        <video id="trailer-video" src="media/trailer-uk.mp4" poster="media/trailer-uk.webp" controls playsinline preload="metadata"
-               width="720" height="1280"
-               data-src-uk="media/trailer-uk.mp4" data-src-en="media/trailer-en.mp4"
-               data-poster-uk="media/trailer-uk.webp" data-poster-en="media/trailer-en.webp"
-               data-alt-uk="Відеоогляд Sonaris" data-alt-en="Sonaris video tour"></video>
-        <button type="button" class="trailer-hint" id="trailer-hint">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
-          <span class="hint-idle"><span lang="uk">Наведіть — і відео заграє</span><span lang="en">Hover to play</span></span>
-          <span class="hint-muted"><span lang="uk">Натисніть, щоб увімкнути звук</span><span lang="en">Tap for sound</span></span>
-        </button>
-      </div>
-    </section>
+<section class="band lib" id="library">
+  <div class="left">
+    <div class="head">
+      <h2><span lang="uk">Кожна підтека стає книгою</span><span lang="en">Every subfolder becomes a book</span></h2>
+      <p><span lang="uk">Виберіть теку, де лежать аудіокниги. Sonaris прочитає теги файлів і глави M4B, знайде обкладинки та збере серії.</span><span lang="en">Pick the folder where your audiobooks live. Sonaris reads file tags and M4B chapters, finds the covers and groups the series.</span></p>
+    </div>
+    <ul class="tree">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>The Hound of the Baskervilles</b><span class="m"><span lang="uk">15 файлів</span><span lang="en">15 files</span></span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>Dracula</b><span class="m"><span lang="uk">27 файлів</span><span lang="en">27 files</span></span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/><path d="M10 16.500v-5l4 2.500z"/></svg><b>Pride and Prejudice.m4b</b><span class="m"><span lang="uk">глави у файлі</span><span lang="en">chapters inside</span></span></li>
+      <li id="zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.500 4h17v5h-17zM5 9v11h14V9M10 13h4"/></svg><b>studyinscarlet_librivox.zip</b><button type="button" id="unzip" class="js-only"><span lang="uk">Розпакувати</span><span lang="en">Unpack</span></button><div class="zipbar" hidden><i></i></div></li>
+      <li id="unz" tabindex="-1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>A Study in Scarlet</b><span class="m"><span lang="uk">вже книга, 4 год 13 хв</span><span lang="en">now a book, 4 h 13 min</span></span></li>
+    </ul>
+    <div class="cols">
+      <div><h3><span lang="uk">Розпаковує ZIP</span><span lang="en">Unpacks ZIP files</span></h3><p><span lang="uk">Книга прийшла архівом? Sonaris помітить його в теці й запропонує розпакувати.</span><span lang="en">Got the book as an archive? Sonaris spots it in the folder and offers to unpack it.</span></p></div>
+      <div><h3><span lang="uk">Ваші правки лишаються</span><span lang="en">Your edits stay</span></h3><p><span lang="uk">Назву, автора, читця чи серію можна виправити. Наступне сканування правок не зачепить.</span><span lang="en">Correct the title, author, narrator or series. The next scan won’t overwrite it.</span></p></div>
+    </div>
+  </div>
+  <div class="phone"><img src="media/library-grid.webp" width="540" height="1101" loading="lazy" alt="Бібліотека Sonaris сіткою: Дракула, серії Барсум і Шерлок Голмс" data-alt-uk="Бібліотека Sonaris сіткою: Дракула, серії Барсум і Шерлок Голмс" data-alt-en="Sonaris library as a grid: Dracula and the Barsoom and Sherlock Holmes series"></div>
+</section>
 
-  </main>
+<section id="speed">
+  <div class="head">
+    <h2><span lang="uk">У кожної книги своя швидкість</span><span lang="en">Every book keeps its own speed</span></h2>
+    <p><span lang="uk">І весь час у плеєрі ваш, а не книжковий. На 1,5× година книги показується як 40 хвилин, бо саме стільки ви її слухатимете.</span><span lang="en">And every time you see is yours, not the book’s. At 1.5× an hour of the book shows as 40 minutes, because that is how long you will listen.</span></p>
+  </div>
+  <ul class="speeds"><li data-k="hound"><b><span lang="uk">Собака Баскервілів</span><span lang="en">The Hound of the Baskervilles</span></b><input class="js-only" type="range" min="0.5" max="3" step="0.05" value="1.1" aria-label="Швидкість: Собака Баскервілів" data-alt-uk="Швидкість: Собака Баскервілів" data-alt-en="Speed: The Hound of the Baskervilles"><span class="x num">1,1×</span><span class="r num">5 год 21 хв</span></li>
+    <li data-k="dracula"><b><span lang="uk">Дракула</span><span lang="en">Dracula</span></b><input class="js-only" type="range" min="0.5" max="3" step="0.05" value="1.4" aria-label="Швидкість: Дракула" data-alt-uk="Швидкість: Дракула" data-alt-en="Speed: Dracula"><span class="x num">1,4×</span><span class="r num">11 год 48 хв</span></li>
+    <li data-k="mars"><b><span lang="uk">Принцеса Марса</span><span lang="en">A Princess of Mars</span></b><input class="js-only" type="range" min="0.5" max="3" step="0.05" value="1.2" aria-label="Швидкість: Принцеса Марса" data-alt-uk="Швидкість: Принцеса Марса" data-alt-en="Speed: A Princess of Mars"><span class="x num">1,2×</span><span class="r num">5 год 58 хв</span></li>
+    <li data-k="pride"><b><span lang="uk">Гордість і упередження</span><span lang="en">Pride and Prejudice</span></b><input class="js-only" type="range" min="0.5" max="3" step="0.05" value="1" aria-label="Швидкість: Гордість і упередження" data-alt-uk="Швидкість: Гордість і упередження" data-alt-en="Speed: Pride and Prejudice"><span class="x num">1,0×</span><span class="r num">13 год 6 хв</span></li></ul>
+</section>
 
-  <footer>
-    <a href="privacy/">Політика конфіденційності / Privacy policy</a>
-    <a href="mailto:resolid.3d@gmail.com">resolid.3d@gmail.com</a>
-  </footer>
-</div>
+<section class="band pause" id="rewind">
+  <div class="head">
+    <h2><span lang="uk">Що довша пауза, то далі назад</span><span lang="en">The longer the pause, the further back</span></h2>
+    <p><span lang="uk">Коли ви повертаєтесь до книги, плеєр відмотує кілька секунд, щоб ви згадали, на чому спинились.</span><span lang="en">When you come back to a book, the player rewinds a few seconds so you can pick up the thread.</span></p>
+  </div>
+  <output class="out num" id="pout" for="pause">−15<small><span lang="uk">с</span><span lang="en">s</span></small></output>
+  <div class="ctl js-only">
+    <p class="lbl"><span lang="uk">Пауза</span><span lang="en">Paused for</span> <b id="plen" class="num"></b></p>
+    <input type="range" id="pause" min="0" max="100" value="68" step="1" aria-label="Тривалість паузи" data-alt-uk="Тривалість паузи" data-alt-en="Length of the pause">
+    <div class="scale" aria-hidden="true"><span><span lang="uk">секунди</span><span lang="en">seconds</span></span><span><span lang="uk">хвилини</span><span lang="en">minutes</span></span><span><span lang="uk">години</span><span lang="en">hours</span></span><span><span lang="uk">дні</span><span lang="en">days</span></span></div>
+    <fieldset class="seg"><legend class="sr"><span lang="uk">Режим відкату</span><span lang="en">Rewind preset</span></legend>
+      <label><input type="radio" name="preset" value="soft"><span class="k"><span lang="uk">М’який</span><span lang="en">Gentle</span></span></label>
+      <label><input type="radio" name="preset" value="std" checked><span class="k"><span lang="uk">Стандартний</span><span lang="en">Standard</span></span></label>
+      <label><input type="radio" name="preset" value="strong"><span class="k"><span lang="uk">Сильний</span><span lang="en">Strong</span></span></label>
+      <span class="small"><span lang="uk">Власні пороги</span><span lang="en">Your own thresholds</span> <span class="plus">Plus</span></span>
+    </fieldset>
+  </div>
+</section>
+
+<section class="night" id="sleep"><div class="in">
+  <div class="left">
+    <div class="head">
+      <h2><span lang="uk">Засинайте, місце не загубиться</span><span lang="en">Fall asleep without losing your place</span></h2>
+      <p><span lang="uk">Поставте таймер на час або до кінця глави. Кожне слухання лишається в історії: торкніться запису, і ви знову в тому місці.</span><span lang="en">Set the timer for a time or to the end of the chapter. Every session stays in the history: tap one and you are back at that spot.</span></p>
+    </div>
+    <svg class="curve" viewBox="0 0 760 150" aria-hidden="true"><path d="M0 40H372C440 40 452 126 512 126V126H0Z" fill="var(--foil)" opacity=".16"/><path d="M0 40H372C440 40 452 126 512 126" fill="none" stroke="var(--foil)" stroke-width="5" stroke-linecap="round"/><path d="M530 126H668" stroke="var(--line)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13"/><path d="M690 126V40H760" fill="none" stroke="var(--foil)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M672 84l-13-9v18zM657 84l-13-9v18z" fill="var(--foil)"/><path d="M602 40a27 27 0 1 0 18 46 22 22 0 0 1-18-46z" fill="var(--ink)"/></svg>
+    <ol class="steps">
+      <li><time>22:40</time><h3><span lang="uk">Таймер на 20 хвилин</span><span lang="en">A 20-minute timer</span></h3><p><span lang="uk">Увечері він може вмикатися сам.</span><span lang="en">In the evening it can start by itself.</span> <span class="plus">Plus</span></p></li>
+      <li><time>22:59</time><h3><span lang="uk">Звук стихає</span><span lang="en">The sound fades</span></h3><p><span lang="uk">За 30 секунд до кінця. Не спите? Струсніть телефон.</span><span lang="en">For the last 30 seconds. Still awake? Shake the phone.</span> <span class="plus">Plus</span></p></li>
+      <li><time>23:00</time><h3><span lang="uk">Книга зупинилась</span><span lang="en">The book stops</span></h3><p><span lang="uk">В історії біля цього запису стоїть місяць.</span><span lang="en">The history marks this session with a moon.</span></p></li>
+      <li><time>07:20</time><h3><span lang="uk">Далі з почутого</span><span lang="en">Back to what you heard</span></h3><p><span lang="uk">Плеєр відмотає те, що ви могли проспати.</span><span lang="en">The player rewinds what you may have slept through.</span> <span class="plus">Plus</span></p></li>
+    </ol>
+  </div>
+  <div class="phone"><img src="media/history.webp" width="540" height="1101" loading="lazy" alt="Історія слухання «Дракули» по днях, біля одного запису місяць" data-alt-uk="Історія слухання «Дракули» по днях, біля одного запису місяць" data-alt-en="Day-by-day listening history for Dracula with a moon beside one session"></div>
+</div></section>
+
+<section id="widget">
+  <div class="wid">
+    <div class="home">
+      <div class="wgrid"><div class="wframe" style="width:65.25%;height:100%" role="img" aria-label="Віджет Sonaris із «Собакою Баскервілів»" data-alt-uk="Віджет Sonaris із «Собакою Баскервілів»" data-alt-en="Sonaris widget playing The Hound of the Baskervilles">
+        <div class="wclip"><img src="media/widget-small-hound.webp" alt="" data-k="small"><img src="media/widget-square-hound.webp" alt="" data-k="square"><img src="media/widget-medium-hound.webp" alt="" data-k="medium"><img src="media/widget-large-hound.webp" alt="" data-k="large" class="on"><img src="media/widget-strip-hound.webp" alt="" data-k="strip"></div><div class="grip js-only" aria-hidden="true"></div>
+      </div></div>
+    </div>
+    <div class="wtext">
+      <div class="head"><h2><span lang="uk">Книга на головному екрані</span><span lang="en">Your book on the home screen</span></h2>
+      <p><span lang="uk">Потягніть віджет за кут. Що він більший, то більше показує, а колір бере з обкладинки.</span><span lang="en">Drag the widget by its corner. The bigger it is, the more it shows, and its colour comes from the cover.</span></p></div>
+      <p id="wcap" aria-live="polite"><span lang="uk">Великий показує все одразу.</span><span lang="en">The large one shows everything at once.</span></p>
+      <fieldset class="seg js-only"><legend class="sr"><span lang="uk">Розмір віджета</span><span lang="en">Widget size</span></legend>
+        <label><input type="radio" name="ws" value="small"><span class="k"><span lang="uk">Найменший</span><span lang="en">Smallest</span></span></label>
+        <label><input type="radio" name="ws" value="square"><span class="k"><span lang="uk">Квадрат</span><span lang="en">Square</span></span></label>
+        <label><input type="radio" name="ws" value="medium"><span class="k"><span lang="uk">Середній</span><span lang="en">Medium</span></span></label>
+        <label><input type="radio" name="ws" value="large" checked><span class="k"><span lang="uk">Великий</span><span lang="en">Large</span></span></label>
+        <label><input type="radio" name="ws" value="strip"><span class="k"><span lang="uk">Смужка</span><span lang="en">Strip</span></span></label>
+      </fieldset>
+    </div>
+  </div>
+  <div class="reach">
+    <div><h3>Android Auto</h3><p><span lang="uk">«Слухаю», бібліотека, черга й глави на екрані авто.</span><span lang="en">Listening, library, queue and chapters on the car screen.</span></p></div>
+    <div><h3><span lang="uk">Навушники</span><span lang="en">Headphones</span></h3><p><span lang="uk">Пауза й глави з кнопки. Власні дії на кожне натискання</span><span lang="en">Pause and chapters from the button. Your own action for each press</span> <span class="plus">Plus</span></p></div>
+    <div><h3><span lang="uk">Екран блокування</span><span lang="en">Lock screen</span></h3><p><span lang="uk">Обкладинка, пауза й перемотка у сповіщенні.</span><span lang="en">Cover, pause and seek in the notification.</span></p></div>
+    <div><h3><span lang="uk">Годинник</span><span lang="en">Watch</span></h3><p><span lang="uk">Керуйте книгою із зап’ястка, не дістаючи телефон.</span><span lang="en">Control the book from your wrist, phone in your pocket.</span></p></div>
+  </div>
+</section>
+
+<section class="band stats" id="stats">
+  <div class="head">
+    <h2><span lang="uk">Скільки ви слухаєте</span><span lang="en">How much you listen</span> <span class="plus">Plus</span></h2>
+    <p><span lang="uk">Час за день, тиждень, місяць і рік, дні поспіль і графік. Торкніться стовпчика, щоб побачити книги за той день.</span><span lang="en">Time per day, week, month and year, your streak and a chart. Tap a bar to see that day’s books.</span></p>
+    <p><span lang="uk">А на кожній прослуханій книзі написано, за скільки днів ви її пройшли. Це безкоштовно.</span><span lang="en">And every finished book says how many days it took you. That part is free.</span></p>
+  </div>
+  <div class="pair">
+    <div class="phone"><img src="media/stats.webp" width="540" height="1101" loading="lazy" alt="Статистика: усього 41 год 34 хв, 15 днів поспіль, графік по днях" data-alt-uk="Статистика: усього 41 год 34 хв, 15 днів поспіль, графік по днях" data-alt-en="Statistics: 41 h 34 min in total, a 15-day streak and a daily chart"></div>
+    <div class="phone"><img src="media/finished.webp" width="540" height="1101" loading="lazy" alt="Прослухані книги з позначкою, за скільки днів кожну прослухано" data-alt-uk="Прослухані книги з позначкою, за скільки днів кожну прослухано" data-alt-en="Finished books, each showing how many days it took"></div>
+  </div>
+</section>
+
+<section id="plus">
+  <div class="head"><h2><span lang="uk">Безкоштовно й Plus</span><span lang="en">Free and Plus</span></h2>
+  <p><span lang="uk">Усе, щоб слухати книгу, безкоштовне й без обмежень у часі. Plus додає тонкі налаштування.</span><span lang="en">Everything you need to listen is free, with no time limit. Plus adds the fine controls.</span></p></div>
+  <div class="plans">
+    <div><h3><span lang="uk">Безкоштовно</span><span lang="en">Free</span></h3><ul>
+      <li><span lang="uk">Бібліотека з теки, серії, ZIP і глави M4B</span><span lang="en">Library from a folder, series, ZIP and M4B chapters</span></li>
+      <li><span lang="uk">Своя швидкість у кожної книги, від 0,5× до 3×</span><span lang="en">A speed for each book, from 0.5× to 3×</span></li>
+      <li><span lang="uk">Відкат після паузи, три готові режими</span><span lang="en">Rewind after a pause, three presets</span></li>
+      <li><span lang="uk">Таймер сну зі стиханням звуку</span><span lang="en">Sleep timer with fade-out</span></li>
+      <li><span lang="uk">Закладки з нотатками, історія й черга</span><span lang="en">Bookmarks with notes, history and queue</span></li>
+      <li><span lang="uk">Віджет і Android Auto</span><span lang="en">Widget and Android Auto</span></li>
+      <li><span lang="uk">Кольори плеєра з обкладинки</span><span lang="en">Player colours from the cover</span></li>
+    </ul></div>
+    <div><h3>Sonaris Plus</h3><ul>
+      <li><span lang="uk">Еквалайзер із режимом «Голос», тональність, баси й пропуск тиші для кожної книги</span><span lang="en">Equalizer with a voice preset, pitch, bass boost and silence skipping for each book</span></li>
+      <li><span lang="uk">Розумний таймер: сам умикається ввечері, струс, відкат на проспане</span><span lang="en">Smart timer: starts itself in the evening, shake to continue, rewind after sleep</span></li>
+      <li><span lang="uk">Статистика слухання</span><span lang="en">Listening statistics</span></li>
+      <li><span lang="uk">Власні дії для гарнітури, сповіщення й віджета</span><span lang="en">Your own actions for headset, notification and widget</span></li>
+      <li><span lang="uk">Власні пороги відкату після паузи</span><span lang="en">Your own rewind thresholds</span></li>
+      <li><span lang="uk">Палітри й розмита обкладинка на тлі</span><span lang="en">Colour palettes and a blurred cover background</span></li>
+      <li><span lang="uk">Автоматичні резервні копії</span><span lang="en">Automatic backups</span></li>
+    </ul></div>
+  </div>
+  <p class="deal"><span lang="uk">Plus купують один раз, підписки немає. Спершу спробуйте його безкоштовно 7 днів: відлік почнеться, коли ви натиснете «Спробувати безкоштовно», а не з дня встановлення.</span><span lang="en">Plus is a one-time purchase, with no subscription. Try it free for 7 days first: the clock starts when you tap “Try for free”, not when you install.</span></p>
+</section>
+
+<section class="band net" id="privacy">
+  <div class="head"><h2><span lang="uk">Книги й статистика лишаються на телефоні</span><span lang="en">Your books and stats stay on your phone</span></h2>
+  <p><span lang="uk">Акаунта немає, реклами теж. Докладно про це в</span><span lang="en">There is no account and there are no ads. The details are in the</span> <a href="privacy/"><span lang="uk">політиці конфіденційності</span><span lang="en">privacy policy</span></a>.</p></div>
+  <dl>
+    <div><dt><span lang="uk">В інтернет: коли ви шукаєте обкладинку чи опис</span><span lang="en">Online: when you search for a cover or description</span></dt><dd><span lang="uk">Лише за вашим натисканням. Надсилаються назва й автор книги.</span><span lang="en">Only when you tap. The book’s title and author are sent.</span></dd></div>
+    <div><dt><span lang="uk">В інтернет: щоб перевірити покупку Plus</span><span lang="en">Online: to check a Plus purchase</span></dt><dd><span lang="uk">Це робить Google Play.</span><span lang="en">Google Play does this.</span></dd></div>
+    <div><dt><span lang="uk">Без інтернету: усе інше</span><span lang="en">Offline: everything else</span></dt><dd><span lang="uk">Бібліотека, слухання, закладки, таймер, статистика.</span><span lang="en">Library, listening, bookmarks, timer, statistics.</span></dd></div>
+  </dl>
+</section>
+
+<section class="end" id="video">
+  <video id="trailer" controls playsinline preload="none" width="720" height="1280" src="media/trailer-uk.mp4" poster="media/trailer-uk.webp" data-src-uk="media/trailer-uk.mp4" data-src-en="media/trailer-en.mp4" data-poster-uk="media/trailer-uk.webp" data-poster-en="media/trailer-en.webp" aria-label="Відео про Sonaris, 70 секунд" data-alt-uk="Відео про Sonaris, 70 секунд" data-alt-en="Sonaris video, 70 seconds"></video>
+  <div class="go">
+    <h2><span lang="uk">Виберіть теку й слухайте</span><span lang="en">Pick a folder and listen</span></h2>
+    <p class="lead"><span lang="uk">Sonaris грає MP3, M4A, M4B, Opus і Ogg з пам’яті телефона чи картки. Книг у застосунку немає, він грає ваші.</span><span lang="en">Sonaris plays MP3, M4A, M4B, Opus and Ogg from phone storage or a memory card. The app ships no books: it plays yours.</span></p>
+    <div class="get"><a class="play" href="https://play.google.com/store/apps/details?id=app.resolid3d.sonaris"><svg viewBox="0 0 20 22" fill="currentColor" aria-hidden="true"><path d="M1 1.900v18.200c0 1 1.100 1.600 2 1.100l15.800-9.100c.9-.5.9-1.700 0-2.200L3 .800C2.100.300 1 .900 1 1.900z"/></svg><span><span lang="uk">Завантажити в Google Play</span><span lang="en">Get it on Google Play</span></span></a>
+    <div class="qr"><img src="assets/qr-play.svg" alt="" width="112" height="112"><span><span lang="uk">Або наведіть камеру телефона, щоб відкрити Google Play на ньому.</span><span lang="en">Or point your phone’s camera here to open Google Play on it.</span></span></div></div>
+  </div>
+</section>
+</main>
+<footer><a href="mailto:resolid.3d@gmail.com">resolid.3d@gmail.com</a><a href="privacy/"><span lang="uk">Політика конфіденційності</span><span lang="en">Privacy policy</span></a></footer>
 <script>
-  (function () {
-    var buttons = document.querySelectorAll('.lang button');
-    function show(lang) {
-      document.documentElement.lang = lang;
-      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
-      // alt і aria-label одномовні, тож перемикаємо їх разом із текстом.
-      document.querySelectorAll('[data-alt-uk]').forEach(function (el) {
-        var text = el.getAttribute('data-alt-' + lang);
-        if (el.tagName === 'IMG') el.alt = text; else el.setAttribute('aria-label', text);
-      });
-      // Трейлер своєю мовою: написи й озвучка в кожної версії свої.
-      var tv = document.getElementById('trailer-video');
-      var src = tv.getAttribute('data-src-' + lang);
-      if (tv.getAttribute('src') !== src) {
-        tv.pause();
-        tv.setAttribute('poster', tv.getAttribute('data-poster-' + lang));
-        tv.setAttribute('src', src);
-      }
+(function () {
+  'use strict';
+  var root = document.documentElement, $ = function (s, r) { return (r || document).querySelector(s); },
+      $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lang = root.lang === 'en' ? 'en' : 'uk';
+  var L = {
+    uk: { h: ' год ', m: ' хв', ch: 'Глава ', of: ' з ', heard: 'Прослухано ', left: 'лишилось ', back: 'с', none: 'без відкату',
+      p: 'Пауза ', sec: ' с', min: ' хв', hr: ' год', day: ' дн.', title: 'Sonaris: плеєр аудіокниг для Android',
+      wid: { small: 'Найменший показує кнопку й кільце прогресу.', square: 'Квадратний показує обкладинку з кільцем прогресу.', medium: 'Середній додає главу, час і кнопки перемотки.', large: 'Великий показує все одразу.', strip: 'Смужка займає один рядок: назва, скільки лишилось і кнопка.' },
+      unz: 'Розпаковується ' },
+    en: { h: ' h ', m: ' min', ch: 'Chapter ', of: ' of ', heard: 'Listened ', left: 'left ', back: 's', none: 'no rewind',
+      p: 'Paused for ', sec: ' s', min: ' min', hr: ' h', day: ' d', title: 'Sonaris: audiobook player for Android',
+      wid: { small: 'The smallest shows a button and a progress ring.', square: 'The square one shows the cover with a progress ring.', medium: 'The medium one adds the chapter, times and seek buttons.', large: 'The large one shows everything at once.', strip: 'The strip takes a single row: title, time left and a button.' },
+      unz: 'Unpacking ' }
+  };
+  var CLOTH = { hound: '#8C1A20', dracula: '#EDBE3F', mars: '#17398F', pride: '#0F4C3E' };
+  function dur(s) { var m = Math.round(s / 60); return m < 60 ? m + L[lang].m : Math.floor(m / 60) + L[lang].h + (m % 60) + L[lang].m; }
+  function clock(s) { s = Math.max(0, Math.round(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
+    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x; }
+  function spd(v) { var t = (Math.round(v * 100) / 100).toString(); if (t.indexOf('.') < 0) t += '.0'; return (lang === 'uk' ? t.replace('.', ',') : t) + '×'; }
+  function fill(r) { r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
+
+  /* Книги. Тривалість і швидкість ті самі, що в бібліотеці на знімках нижче. */
+  var B = { hound: { t: 21180, v: 1.1, p: .23, n: 15 }, dracula: { t: 59472, v: 1.4, p: .51, n: 27 },
+            mars: { t: 25776, v: 1.2, p: .78, n: 29 }, pride: { t: 47160, v: 1, p: .35, n: 61 } };
+  Object.keys(B).forEach(function (k, j) {
+    var b = B[k], w = [], sum = 0, i;
+    for (i = 0; i < b.n; i++) { w[i] = 1 + .45 * Math.sin(i * 2.4 + j) + .25 * Math.sin(i * 5.1); sum += w[i]; }
+    b.c = [0]; for (i = 0; i < b.n; i++) b.c.push(b.c[i] + w[i] / sum * b.t);
+    b.pos = b.p * b.t;
+  });
+  var cur = 'hound', playing = false, last = 0;
+  function chap(b) { var i = 0; while (i < b.n - 1 && b.pos >= b.c[i + 1] - .01) i++; return i; }
+
+  var fg = $('.ring .fg'), cut = $('.ring .cut'), seek = $('#seek'), list = $('#chapters'), pp = $('#pp'), flip = $('.flip');
+  var LEN = fg.getTotalLength();
+  fg.style.strokeDasharray = LEN + ' ' + LEN;
+  function drawCuts() {
+    var b = B[cur], d = '';
+    for (var i = 1; i < b.n; i++) {
+      var l = b.c[i] / b.t * LEN, p = fg.getPointAtLength(l), q = fg.getPointAtLength(l + .5), dx = q.x - p.x, dy = q.y - p.y, k = 5 / Math.hypot(dx, dy);
+      d += 'M' + (p.x - dy * k).toFixed(1) + ' ' + (p.y + dx * k).toFixed(1) + 'L' + (p.x + dy * k).toFixed(1) + ' ' + (p.y - dx * k).toFixed(1);
     }
-    show(document.documentElement.lang === 'en' ? 'en' : 'uk');
-    buttons.forEach(function (b) {
-      b.addEventListener('click', function () {
-        show(b.dataset.lang);
-        try { localStorage.setItem('sonaris-privacy-lang', b.dataset.lang); } catch (e) {}
-      });
+    cut.setAttribute('d', d);
+    cut.style.strokeWidth = b.n > 40 ? 1.6 : 2.6;
+  }
+  var shownCh = -1;
+  function buildList() {
+    var b = B[cur], h = '';
+    for (var i = 0; i < b.n; i++) h += '<li><button type="button" data-i="' + i + '"><span>' + L[lang].ch + (i + 1) + '</span><span class="num">' + clock((b.c[i + 1] - b.c[i]) / b.v) + '</span></button></li>';
+    list.innerHTML = h; shownCh = -1;
+  }
+  function paint() {
+    var b = B[cur], i = chap(b), s = b.c[i], e = b.c[i + 1], T = L[lang];
+    fg.style.strokeDashoffset = LEN * (1 - b.pos / b.t);
+    $('#ch').textContent = T.ch + (i + 1) + T.of + b.n;
+    seek.max = Math.round(e - s); seek.value = b.pos - s; fill(seek);
+    seek.setAttribute('aria-valuetext', clock((b.pos - s) / b.v));
+    $('#t0').textContent = clock((b.pos - s) / b.v); $('#t1').textContent = clock((e - s) / b.v);
+    $('#heard').textContent = T.heard + dur(b.pos / b.v);
+    $('#left').textContent = T.left + dur((b.t - b.pos) / b.v);
+    $('#pct').textContent = Math.round(b.pos / b.t * 100) + '%';
+    if (i !== shownCh) {
+      $$('button', list).forEach(function (x, j) { if (j === i) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+      shownCh = i;
+    }
+  }
+  function speeds() {
+    $$('.speeds li').forEach(function (li) {
+      var b = B[li.dataset.k], r = $('input', li);
+      r.value = b.v; fill(r); r.setAttribute('aria-valuetext', spd(b.v) + ', ' + dur(b.t / b.v));
+      $('.x', li).textContent = spd(b.v); $('.r', li).textContent = dur(b.t / b.v);
     });
+  }
+  function pick(k) {
+    cur = k; root.dataset.book = k; $('meta[name=theme-color]').content = CLOTH[k];
+    $$('.shelf input').forEach(function (r) { r.checked = r.value === k; });
+    $$('.now b').forEach(function (x) { x.hidden = x.dataset.k !== k; });
+    drawCuts(); buildList(); paint();
+  }
+  function setPlay(on) { playing = on; pp.setAttribute('aria-pressed', on); if (on) { last = performance.now(); requestAnimationFrame(tick); } }
+  function tick(now) {
+    if (!playing) return;
+    var b = B[cur];
+    b.pos = Math.min(b.t, b.pos + (now - last) / 1000 * 60 * b.v); last = now;
+    if (b.pos >= b.t) setPlay(false);
+    paint(); if (playing) requestAnimationFrame(tick);
+  }
+  function jump(d) { var b = B[cur]; b.pos = Math.max(0, Math.min(b.t, b.pos + d * b.v)); paint(); }
+  function turn(on) { flip.classList.toggle('back', on); $('#turn').setAttribute('aria-pressed', on);
+    if (on) { var c = $('[aria-current]', list), f = $('.rear'); if (c) f.scrollTop = c.offsetTop - f.clientHeight / 2 + 20; } }
 
-    // Живий запис на першому екрані крутиться сам, але його можна зупинити;
-    // хто просить менше руху — бачить лише перший кадр.
-    var video = document.getElementById('hero-video');
-    var toggle = document.getElementById('hero-toggle');
-    // Запис обрізано так, що обкладинка перевертається приблизно через секунду.
-    // Стартуємо, коли телефон уже виїхав на екран (анімація появи ~1 с), а не
-    // одразу при завантаженні — інакше переворот минав, поки погляд ще на заголовку.
-    // Щоразу, як перший екран знову видно, запис іде з початку.
-    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var userPaused = false, heroReady = false;
-    function startHero() {
-      if (still || userPaused) return;
-      video.currentTime = 0;
-      var p = video.play();
-      if (p && p.catch) p.catch(function () {});
-    }
-    setTimeout(function () { heroReady = true; startHero(); },
-      document.documentElement.classList.contains('anim') ? 900 : 0);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (!heroReady) return;
-          if (e.intersectionRatio >= 0.5 && video.paused) startHero();
-          else if (!e.isIntersecting) video.pause();
-        });
-      }, { threshold: [0, 0.5] }).observe(video);
-    }
-    toggle.addEventListener('click', function () {
-      userPaused = !video.paused;
-      if (video.paused) video.play(); else video.pause();
-    });
-    video.addEventListener('play', function () { toggle.setAttribute('aria-pressed', 'false'); });
-    video.addEventListener('pause', function () { toggle.setAttribute('aria-pressed', 'true'); });
+  $$('.shelf input').forEach(function (r) { r.addEventListener('change', function () { turn(false); pick(r.value); }); });
+  pp.addEventListener('click', function () { setPlay(!playing); });
+  $('#bk').addEventListener('click', function () { jump(-30); });
+  $('#fw').addEventListener('click', function () { jump(30); });
+  $('#turn').addEventListener('click', function () { turn(!flip.classList.contains('back')); });
+  seek.addEventListener('input', function () { var b = B[cur]; b.pos = Math.min(b.c[shownCh + 1] - .5, b.c[shownCh] + +seek.value); paint(); });
+  list.addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; B[cur].pos = B[cur].c[+x.dataset.i]; paint(); });
+  $$('.speeds input').forEach(function (r) { r.addEventListener('input', function () {
+    var k = r.closest('li').dataset.k; B[k].v = Math.round(r.value * 20) / 20; speeds(); if (k === cur) { buildList(); paint(); }
+  }); });
 
-    var animated = document.documentElement.classList.contains('anim');
+  /* Відкат після паузи: ті самі три готові режими, що в застосунку (хвилини й секунди) */
+  var PRE = { soft: [2, 30, 720, 3, 10, 20], std: [1, 60, 1440, 5, 15, 30], strong: [1, 30, 720, 10, 30, 60] };
+  var pr = $('#pause');
+  function pauseMin() { return Math.pow(10, +pr.value / 100 * 4.4 - .7); } // 0,2 хв … ~3,5 доби
+  function paused() {
+    var m = pauseMin(), T = L[lang], a = PRE[$('[name=preset]:checked').value];
+    var txt = m < 1 ? Math.max(10, Math.round(m * 6) * 10) + T.sec : m < 60 ? Math.round(m) + T.min : m < 1440 ? Math.round(m / 60) + T.hr : Math.round(m / 1440) + T.day;
+    var s = m < a[0] ? 0 : m < a[1] ? a[3] : m < a[2] ? a[4] : a[5];
+    $('#plen').textContent = txt;
+    $('#pout').innerHTML = (s ? '−' : '') + s + '<small>' + T.back + '</small>';
+    pr.setAttribute('aria-valuetext', T.p + txt + ': ' + (s ? '−' + s + ' ' + T.back : T.none)); fill(pr);
+  }
+  pr.addEventListener('input', paused);
+  $$('[name=preset]').forEach(function (r) { r.addEventListener('change', paused); });
 
-    // Живі лічильники в бейджах. Значення в розмітці — кінцеве; анімація
-    // стартує від нуля, щойно секція заходить на екран, і скидається, коли вона пішла.
-    var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
-    function fmt(el, v) {
-      var kind = el.getAttribute('data-counter');
-      if (kind === 'clock') {
-        var m = Math.floor(v / 60), sec = v % 60;
-        return (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
-      }
-      if (kind === 'duration') {
-        var uk = document.documentElement.lang === 'uk';
-        return Math.floor(v / 60) + (uk ? ' год ' : ' h ') + (v % 60) + (uk ? ' хв' : ' min');
-      }
-      return String(v);
-    }
-    function render(el, v) { el._v = v; el.textContent = fmt(el, v); }
-    function bump(el) {
-      var badge = el.closest('.badge, b') || el;
-      if (badge.animate) badge.animate([{ scale: 1 }, { scale: 1.14 }, { scale: 1 }], { duration: 320, easing: 'ease-out' });
-    }
-    function needle(el, i, n) {
-      var nd = el.parentNode.querySelector('.needle');
-      if (nd) nd.style.transform = 'rotate(' + (-60 + 120 * i / Math.max(1, n - 1)) + 'deg)';
-    }
-    function startCounter(el) {
-      stopCounter(el);
-      var kind = el.getAttribute('data-counter');
-      var delay = +(el.getAttribute('data-delay') || 1100);
-      var dur = +(el.getAttribute('data-dur') || 1300);
-      if (kind === 'steps') {
-        var steps = el.getAttribute('data-steps').split('|'), i = 0;
-        el.textContent = steps[0]; needle(el, 0, steps.length);
-        el._timers = [];
-        steps.slice(1).forEach(function (st, j) {
-          el._timers.push(setTimeout(function () {
-            el.textContent = st; needle(el, j + 1, steps.length); bump(el);
-          }, delay + 650 * (j + 1)));
-        });
-        return;
-      }
-      var from = kind === 'clock' ? +el.getAttribute('data-from') : 0;
-      var to = kind === 'clock' ? 0 : +el.getAttribute('data-to');
-      render(el, from);
-      var t0 = null;
-      el._timers = [setTimeout(function () {
-        function frame(now) {
-          if (t0 === null) t0 = now;
-          var p = Math.min(1, (now - t0) / dur);
-          render(el, Math.round(from + (to - from) * easeOut(p)));
-          if (p < 1) el._raf = requestAnimationFrame(frame);
-          else bump(el);
-        }
-        el._raf = requestAnimationFrame(frame);
-      }, delay)];
-    }
-    function stopCounter(el) {
-      (el._timers || []).forEach(clearTimeout);
-      if (el._raf) cancelAnimationFrame(el._raf);
-      el._timers = []; el._raf = 0;
-    }
-    function counters(root, on) {
-      root.querySelectorAll('[data-counter]').forEach(function (el) { if (on) startCounter(el); else stopCounter(el); });
-    }
-    // Одиниці «год/хв» залежать від мови — перемальовуємо при перемиканні.
-    buttons.forEach(function (b) {
-      b.addEventListener('click', function () {
-        document.querySelectorAll('[data-counter="duration"]').forEach(function (el) {
-          render(el, el._v != null ? el._v : +el.getAttribute('data-to'));
-        });
-      });
-    });
-    document.querySelectorAll('[data-counter="duration"]').forEach(function (el) { render(el, +el.getAttribute('data-to')); });
+  /* ZIP */
+  var zip = $('#zip');
+  $('#unzip').addEventListener('click', function () {
+    var btn = this, bar = $('.zipbar', zip), t0 = performance.now(), D = still ? 1 : 1300;
+    btn.disabled = true; bar.hidden = false;
+    (function f(now) {
+      var p = Math.min(1, Math.max(0, (now - t0) / D));
+      $('i', bar).style.width = p * 100 + '%'; btn.textContent = L[lang].unz + Math.round(p * 100) + '%';
+      if (p < 1) return requestAnimationFrame(f);
+      zip.hidden = true; $('#unz').hidden = false; $('#unz').focus();
+    })(t0);
+  });
 
+  /* Віджет: тягніть за кут, на відпусканні стане найближчий розмір */
+  var SZ = { small: [30.5, 29.48], square: [30.5, 64.66], medium: [65.25, 64.66], large: [65.25, 100], strip: [100, 29.48] };
+  var frame = $('.wframe'), grid = $('.wgrid'), size = 'large';
+  function show(k) { $$('img', frame).forEach(function (im) { im.classList.toggle('on', im.dataset.k === k); }); $('#wcap').textContent = L[lang].wid[k];
+    $$('[name=ws]').forEach(function (r) { r.checked = r.value === k; }); }
+  function setSize(k) { size = k; frame.style.width = SZ[k][0] + '%'; frame.style.height = SZ[k][1] + '%'; show(k); }
+  function near(w, h) { var best, bd = 1e9; Object.keys(SZ).forEach(function (k) { var d = Math.hypot(SZ[k][0] - w, (SZ[k][1] - h) * .8); if (d < bd) { bd = d; best = k; } }); return best; }
+  var grip = $('.grip');
+  grip.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); grip.setPointerCapture(e.pointerId); frame.classList.add('drag');
+    var g = grid.getBoundingClientRect(), f = frame.getBoundingClientRect(), ox = f.right - e.clientX, oy = f.bottom - e.clientY;
+    function mv(ev) {
+      var w = Math.max(28, Math.min(100, (ev.clientX + ox - g.left) / g.width * 100)), h = Math.max(27, Math.min(100, (ev.clientY + oy - g.top) / g.height * 100));
+      frame.style.width = w + '%'; frame.style.height = h + '%'; size = near(w, h); show(size);
+    }
+    function up() { grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); frame.classList.remove('drag'); setSize(size); }
+    grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+  });
+  $$('[name=ws]').forEach(function (r) { r.addEventListener('change', function () { setSize(r.value); }); });
 
-    // Поява розділів: щоразу, як елемент заходить на екран, і скидається,
-    // коли він повністю пішов — тож перехід між секціями грає в обидва боки.
-    // Повтор появи при поверненні — лише там, де гортаємо по секціях. На телефоні
-    // зникання й поява під пальцем виглядали як стрибки вмісту.
-    var replay = window.matchMedia('(min-width: 820px) and (min-height: 620px)');
-    if (animated) {
-      var targets = document.querySelectorAll('.row-text, .shots, .rewind, .wbox, .arch, .more > h2, .features, .trailer .row-text, .trailer-frame');
-      var seen = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          var el = e.target, isIn = el.classList.contains('in');
-          if (e.intersectionRatio >= 0.2 && !isIn) { el.classList.add('in'); counters(el, true); }
-          else if (!e.isIntersecting && isIn && replay.matches) { el.classList.remove('in'); counters(el, false); }
-        });
-      }, { threshold: [0, 0.2] });
-      targets.forEach(function (el) { el.classList.add('reveal'); seen.observe(el); });
-    }
+  /* Мова: ключ спільний із політикою конфіденційності */
+  function setLang(l) {
+    lang = l; root.lang = l; document.title = L[l].title;
+    $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === l); });
+    $$('[data-alt-uk]').forEach(function (el) { var t = el.getAttribute('data-alt-' + l); if (el.tagName === 'IMG') el.alt = t; else el.setAttribute('aria-label', t); });
+    var v = $('#trailer');
+    if (v.getAttribute('src') !== v.getAttribute('data-src-' + l)) { v.pause(); v.poster = v.getAttribute('data-poster-' + l); v.setAttribute('src', v.getAttribute('data-src-' + l)); }
+    buildList(); paint(); speeds(); paused(); show(size);
+  }
+  $$('.lang button').forEach(function (b) { b.addEventListener('click', function () {
+    setLang(b.dataset.lang); try { localStorage.setItem('sonaris-privacy-lang', b.dataset.lang); } catch (e) {} }); });
 
-    // Крапки-навігація по секціях (видно на широких екранах).
-    // Перша крапка — перший екран; стежимо за .hero (шапка надто низька, щоб
-    // перетнути середину екрана), а прокручуємо на самий верх, до шапки.
-    var sections = [document.querySelector('.hero')].concat(
-      Array.prototype.slice.call(document.querySelectorAll('.row, .more, .trailer')));
-    var dots = document.createElement('ul');
-    dots.className = 'dots';
-    var links = sections.map(function (sec, i) {
-      if (!sec.id) sec.id = 's' + i;
-      var label = sec.querySelector('.eyebrow') || sec.querySelector('h2');
-      var a = document.createElement('a');
-      a.href = '#' + sec.id;
-      // Підпис — ті самі пари мов, що й у секції; невидима мова ховається CSS.
-      a.innerHTML = '<span class="sr">' + (label ? label.innerHTML : 'Sonaris') + '</span>';
-      a.addEventListener('click', function (e) {
-        e.preventDefault();
-        if (i === 0) window.scrollTo({ top: 0 }); else sec.scrollIntoView({ block: 'start' });
-      });
-      var li = document.createElement('li');
-      li.appendChild(a);
-      dots.appendChild(li);
-      return a;
-    });
-    document.body.appendChild(dots);
-    var current = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var i = sections.indexOf(e.target);
-        links.forEach(function (a, j) { a.setAttribute('aria-current', String(i === j)); });
-      });
-    }, { rootMargin: '-50% 0px -50% 0px' });
-    sections.forEach(function (sec) { current.observe(sec); });
-
-    // Перехід по секціях: один рух коліщатка чи клавіша — рівно одна секція.
-    // Самого CSS scroll-snap мало: короткий рух він повертає назад, бо до
-    // наступної секції ближче, ніж до поточної, лише після половини екрана.
-    // Лише там, де секції на весь екран (та сама умова, що й у CSS).
-    var paged = window.matchMedia('(min-width: 820px) and (min-height: 620px)');
-    var stops = [document.querySelector('header')].concat(sections.slice(1));
-    var locked = false, lastWheel = 0, acc = 0;
-    function points() {
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      var list = stops.map(function (el) {
-        return Math.min(max, Math.round(el.getBoundingClientRect().top + window.scrollY));
-      });
-      if (list[list.length - 1] < max) list.push(max); // кінець сторінки з футером
-      return list;
-    }
-    function go(dir) {
-      var list = points(), y = window.scrollY, i = 0, vh = window.innerHeight;
-      // Секція вища за екран (низький ноутбук): спершу показуємо її решту,
-      // а не перестрибуємо одразу до наступної — інакше низ секції не побачити.
-      var next = list.filter(function (p) { return p > y + 2; })[0];
-      var prev = list.filter(function (p) { return p < y - 2; }).pop();
-      var inner = null;
-      if (dir > 0 && next !== undefined && next - y > vh + 2) inner = Math.min(next - vh, y + vh * 0.85);
-      if (dir < 0 && prev !== undefined && y - prev > vh + 2) inner = Math.max(prev, y - vh * 0.85);
-      if (inner !== null) {
-        locked = true;
-        window.scrollTo({ top: inner });
-        setTimeout(function release() {
-          if (Date.now() - lastWheel < 200) setTimeout(release, 100);
-          else { locked = false; acc = 0; }
-        }, 650);
-        return;
-      }
-      list.forEach(function (p, j) { if (Math.abs(p - y) < Math.abs(list[i] - y)) i = j; });
-      // Якщо стоїмо між точками (секція вища за екран), спершу доходимо до найближчої в бік руху.
-      if (dir > 0 && list[i] <= y + 2) i++;
-      else if (dir < 0 && list[i] >= y - 2) i--;
-      if (i < 0 || i >= list.length) return;
-      locked = true;
-      window.scrollTo({ top: list[i] });
-      // Тачпад ще якийсь час шле інерційні події — чекаємо, доки вони стихнуть,
-      // інакше один жест перегорнув би кілька секцій.
-      setTimeout(function release() {
-        if (Date.now() - lastWheel < 200) setTimeout(release, 100);
-        else { locked = false; acc = 0; }
-      }, 650);
-    }
-    window.addEventListener('wheel', function (e) {
-      if (!paged.matches || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      e.preventDefault();
-      lastWheel = Date.now();
-      if (locked) return;
-      acc += e.deltaY;
-      if (Math.abs(acc) >= 30) go(acc > 0 ? 1 : -1);
-    }, { passive: false });
-    window.addEventListener('keydown', function (e) {
-      if (!paged.matches || e.altKey || e.ctrlKey || e.metaKey) return;
-      var t = e.target;
-      // Пробіл на відео чи кнопці — це їхня дія (пауза, натискання), не прокрутка.
-      if (t.closest && t.closest('input, textarea, select, video, button, [contenteditable]') && e.key === ' ') return;
-      var dir = 0;
-      if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) dir = 1;
-      else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) dir = -1;
-      if (!dir) return;
-      e.preventDefault();
-      if (!locked) go(dir);
-    });
-
-    // Віджет: рамка тягнеться через усі розміри (найменший → … → смужка), вміст
-    // перемикається на вигляд для нового розміру. Після кожного кола — інша книга,
-    // поки ніхто не натискав перемикач. Хто просить менше руху — бачить великий, нерухомо.
-    (function () {
-      var frame = document.getElementById('wframe');
-      var caps = document.querySelectorAll('#wcap [data-k]');
-      var imgs = frame.querySelectorAll('img');
-      var btns = document.querySelectorAll('.wbooks button');
-      var ORDER = ['small', 'square', 'medium', 'large', 'strip'];
-      var size = 'large', book = 0, touched = false, timer = null;
-      function paint() {
-        frame.dataset.size = size;
-        var b = book ? 'talisman' : 'hound';
-        imgs.forEach(function (im) {
-          var on = im.dataset.k === size && im.dataset.b === b;
-          im.classList.toggle('prev', !on && im.classList.contains('on'));
-          im.classList.toggle('on', on);
-        });
-        clearTimeout(paint.t);
-        paint.t = setTimeout(function () { imgs.forEach(function (im) { im.classList.remove('prev'); }); }, 600);
-        caps.forEach(function (c) { c.hidden = c.dataset.k !== size; });
-        btns.forEach(function (bt) { bt.setAttribute('aria-pressed', String(+bt.dataset.w === book)); });
-      }
-      function step() {
-        frame.classList.add('resizing');
-        setTimeout(function () {
-          var i = (ORDER.indexOf(size) + 1) % ORDER.length;
-          if (i === 0 && !touched) book = 1 - book;
-          size = ORDER[i];
-          paint();
-        }, 200);
-        setTimeout(function () { frame.classList.remove('resizing'); }, 950);
-      }
-      btns.forEach(function (bt) {
-        bt.addEventListener('click', function () { touched = true; book = +bt.dataset.w; paint(); });
-      });
-      paint();
-      if (!animated) return;
-      size = 'small'; paint();   // з анімацією коло починається з найменшого
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          clearInterval(timer);
-          // Перший крок — одразу, без паузи на цілий інтервал.
-          if (e.intersectionRatio >= 0.2) { step(); timer = setInterval(step, 1900); }
-        });
-      }, { threshold: 0.2 }).observe(frame);
-    })();
-
-    // Архіви: ZIP — idle → розпакування (смуга з відсотками) → книга;
-    // книга без файлів — «Слухаю» → сіра в «Закинутих» з тим самим прогресом → повернулась.
-    (function () {
-      var zip = document.querySelector('.acard.zip'), keep = document.querySelector('.acard.keep');
-      if (!zip || !keep) return;
-      var bar = zip.querySelector('.abar i'), meta = zip.querySelector('.zmeta');
-      var chipHere = keep.querySelector('.c-here'), chipGone = keep.querySelector('.c-gone');
-      var timers = [], raf = 0;
-      function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
-      function stop() { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); }
-      function unzip() {
-        var t0 = performance.now(), dur = 1400;
-        (function frame(now) {
-          var p = Math.min(1, (now - t0) / dur);
-          bar.style.width = (p * 100) + '%';
-          meta.textContent = (document.documentElement.lang === 'uk' ? 'Розпаковується… ' : 'Unpacking… ') + Math.round(p * 100) + '%';
-          if (p < 1) raf = requestAnimationFrame(frame);
-        })(t0);
-      }
-      function cycle() {
-        zip.dataset.s = 'idle'; bar.style.width = '0'; meta.textContent = '98 ' + (document.documentElement.lang === 'uk' ? 'МБ' : 'MB');
-        keep.dataset.s = 'here'; chipHere.classList.add('on'); chipGone.classList.remove('on');
-        later(900, function () { zip.dataset.s = 'unzip'; unzip(); });
-        later(2500, function () { zip.dataset.s = 'done'; });
-        later(2200, function () { keep.dataset.s = 'gone'; chipHere.classList.remove('on'); chipGone.classList.add('on'); });
-        later(4600, function () { keep.dataset.s = 'here'; chipGone.classList.remove('on'); chipHere.classList.add('on'); });
-        later(6200, cycle);
-      }
-      if (!animated) { zip.dataset.s = 'done'; keep.dataset.s = 'gone'; chipHere.classList.remove('on'); chipGone.classList.add('on'); return; }
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          stop();
-          if (e.intersectionRatio >= 0.2) cycle();
-        });
-      }, { threshold: 0.2 }).observe(zip.parentNode);
-    })();
-
-    // Трейлер: при наведенні грає без звуку й зупиняється, коли курсор іде.
-    // На сенсорних екранах те саме робить прокручування: грає, поки відео на екрані.
-    // Браузери не дають автоматично грати зі звуком, тому звук — лише після дотику.
-    // Щойно людина сама взялась за відео (звук, кнопки) — більше ним не керуємо.
-    var frame = document.getElementById('trailer-frame');
-    var trailer = document.getElementById('trailer-video');
-    var hint = document.getElementById('trailer-hint');
-    var engaged = false;
-    function autoPlay() {
-      if (engaged || !trailer.paused) return;
-      trailer.muted = true;
-      var p = trailer.play();
-      if (p && p.catch) p.catch(function () {});
-    }
-    function autoPause() {
-      if (!engaged && !trailer.paused) trailer.pause();
-    }
-    function engage() {
-      engaged = true;
-      trailer.muted = false;
-      frame.classList.add('sound');
-      if (trailer.paused) trailer.play();
-    }
-    trailer.addEventListener('play', function () { frame.classList.add('playing'); });
-    trailer.addEventListener('pause', function () { frame.classList.remove('playing'); });
-    trailer.addEventListener('volumechange', function () {
-      if (!trailer.muted && !engaged) { engaged = true; frame.classList.add('sound'); }
-    });
-    // Клік по самому відео (а не по нашій підказці) — теж ознака, що людина керує сама.
-    trailer.addEventListener('click', function () { engaged = true; });
-    hint.addEventListener('click', engage);
-    if (animated) {
-      if (window.matchMedia('(hover: hover)').matches) {
-        frame.addEventListener('pointerenter', autoPlay);
-        frame.addEventListener('pointerleave', autoPause);
-      } else {
-        new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) { if (e.isIntersecting) autoPlay(); else autoPause(); });
-        }, { threshold: 0.6 }).observe(frame);
-      }
-    }
-  })();
+  pick('hound'); setLang(lang); setSize('large');
+  /* Рамка один раз домальовується від нуля до вашого місця */
+  if (!still) {
+    var to = fg.style.strokeDashoffset; fg.style.strokeDashoffset = LEN; fg.getBoundingClientRect();
+    fg.classList.add('go'); fg.style.strokeDashoffset = to;
+    setTimeout(function () { fg.classList.remove('go'); }, 1600);
+  }
+})();
 </script>
 </body>
 </html>
