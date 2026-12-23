@@ -96,7 +96,7 @@ html:not(.js) .js-only{display:none!important}
 .top .play svg{width:14px;height:16px}
 
 /* Герой */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:24px 72px;padding:28px var(--edge) 64px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 56px;padding:28px var(--edge) 64px;align-items:center}
 .hero-text{display:grid;gap:26px;justify-items:start}
 .lead{font-size:20px;max-width:33em}
 .hero-text .lead{max-width:27em}
@@ -104,22 +104,81 @@ html:not(.js) .js-only{display:none!important}
 .cta>a:not(.play){font-weight:500}
 .small{font-size:16px;color:var(--soft)}
 
-.player{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:20px 28px}
-.stage{position:relative;aspect-ratio:4/5;perspective:1400px;justify-self:center;width:100%;max-width:min(380px,max(260px,calc(51vh*.8)))}
+/* Плеєр: екран застосунку, розміри в dp з його розмітки (ширина екрана 380dp) */
+@font-face{font-family:"Manrope";src:url(assets/fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+.player{display:grid;grid-template-columns:auto 84px;gap:18px 30px;justify-content:end;align-items:center}
+.app{--w:min(372px,calc((100svh - 118px)*.4905));width:max(316px,var(--w));container-type:inline-size;border-radius:44px;padding:0;box-shadow:0 0 0 7px #0b0a0d,0 0 0 8.5px rgba(255,255,255,.16),0 30px 60px rgba(0,0,0,.38);background:#141218;overflow:hidden;aspect-ratio:380/775;position:relative;isolation:isolate;color-scheme:dark}
+[data-book=hound]{--acc:#E5383B}[data-book=dracula]{--acc:#EDBE3F}[data-book=mars]{--acc:#4C82F0}[data-book=pride]{--acc:#2FA888}
+.scr{--u:calc(100cqw/380);position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:calc(22*var(--u));color:#E6E0E9;font:400 calc(14*var(--u))/1.43 "Manrope",var(--body);letter-spacing:.01em}
+.scr button,.scr a{background:none;border:0;padding:0;color:inherit;text-decoration:none;display:grid;place-items:center}
+.scr svg.i{width:calc(24*var(--u));height:calc(24*var(--u));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scr :focus-visible{outline:2px solid #D0BCFF;outline-offset:2px;border-radius:10px}
+.blur{position:absolute;inset:-14%;z-index:-2;filter:blur(calc(26px));pointer-events:none}
+.blur .cover .t,.blur .cover .a{display:none}
+.blur .cover svg{transform:scale(1.5)}
+.scrim{position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(20,18,24,.5),rgba(20,18,24,.8) 50%,rgba(20,18,24,.96))}
+.stage{position:relative;flex:none;width:calc(318*var(--u));height:calc(318*var(--u));perspective:1400px}
 .ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2;pointer-events:none}
-.ring path{fill:none;stroke-width:7}
-.ring .bg{stroke:var(--line);opacity:.7}
-.ring .fg{stroke:var(--foil);stroke-linecap:butt}
-.ring .cut{stroke:var(--cloth);stroke-width:2.6}
-.flip{position:absolute;inset:4.4%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.5,.1,.2,1)}
+.ring path{fill:none;stroke-width:3}
+.ring .bg{stroke:rgba(230,224,233,.38)}
+.ring .fg{stroke:var(--acc)}
+.ring .cut{stroke:rgba(230,224,233,.41);stroke-width:1.2}
+.ring .hd{fill:var(--acc)}
+.ring .halo{fill:var(--acc);opacity:0}
+.flip{position:absolute;inset:calc(11*var(--u));transform-style:preserve-3d;transition:transform .5s cubic-bezier(.5,.1,.2,1)}
 .flip.back{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden}
-.face.rear{transform:rotateY(180deg);background:var(--panel);padding:10px;overflow-y:auto;scrollbar-width:thin;visibility:hidden;transition:visibility 0s .3s}
+.face{position:absolute;inset:0;border-radius:calc(20*var(--u));overflow:hidden;backface-visibility:hidden}
+.face.rear{transform:rotateY(180deg);background:rgba(43,41,48,.97);padding:calc(10*var(--u)) calc(10*var(--u)) 0;visibility:hidden;transition:visibility 0s .25s;display:flex;flex-direction:column}
 .flip.back .rear{visibility:visible}
-.flip:not(.back) .front{visibility:visible}
-.rear li button{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;background:none;border:0;border-radius:8px;padding:9px 12px;font-size:16px}
-.rear li button:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
-.rear li [aria-current=true]{background:var(--foil);color:var(--on-foil);font-weight:700}
+.flip.back .front{visibility:hidden;transition:visibility 0s .25s}
+.fbtn{position:absolute!important;right:calc(10*var(--u));bottom:calc(10*var(--u));width:calc(38*var(--u));height:calc(38*var(--u));border-radius:50%;background:rgba(20,18,24,.72)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);z-index:3;color:#fff!important}
+.fbtn svg.i{width:calc(20*var(--u))}
+.tog{display:grid;grid-template-columns:1fr 1fr;flex:none;height:calc(40*var(--u));border:1px solid #938F99;border-radius:99px;overflow:hidden}
+.tog button+button{border-left:1px solid #938F99}
+.tog [aria-pressed=true]{background:#4A4458;color:#E8DEF8}
+#chapters{flex:1;overflow-y:auto;margin-top:calc(6*var(--u));padding-bottom:calc(50*var(--u));scrollbar-width:none;overscroll-behavior:contain}
+#chapters button{width:100%;min-height:calc(48*var(--u));display:grid;grid-template-columns:calc(32*var(--u)) 1fr auto;gap:calc(8*var(--u));padding:0 calc(12*var(--u));text-align:left;justify-items:start;border-radius:calc(12*var(--u))}
+#chapters button>:first-child{justify-self:center;color:#CAC4D0;font-size:calc(16*var(--u))}
+#chapters .d{font-size:calc(11.5*var(--u));color:#CAC4D0}
+#chapters button:hover{background:rgba(230,224,233,.08)}
+#chapters [aria-current]{background:#4A4458!important;color:#D0BCFF}
+#chapters [aria-current]>:first-child{color:#D0BCFF}
+#about{flex:1;padding:calc(14*var(--u)) calc(12*var(--u))}
+#about dt{color:#CAC4D0;font-size:calc(12*var(--u))}#about dd{margin-bottom:calc(8*var(--u))}
+.meta{text-align:center;padding:0 calc(20*var(--u));margin-top:calc(14*var(--u));width:100%}
+.meta p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .bt{font-size:calc(22*var(--u));line-height:1.27;letter-spacing:0}
+.meta .au{font-size:calc(12*var(--u));line-height:1.4;color:#CAC4D0}
+.meta .ch{margin-top:calc(4*var(--u))}
+.meta .fi{font-size:calc(11.5*var(--u));color:#CAC4D0}
+.bar{position:relative;width:calc(348*var(--u));height:calc(30*var(--u));margin-top:calc(8*var(--u))}
+.bar canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bar input[type=range]{position:absolute;inset:auto 0 0;height:calc(28*var(--u));width:100%;opacity:0}
+.bar:has(:focus-visible){outline:2px solid #D0BCFF;outline-offset:2px;border-radius:10px}
+.tm{display:flex;justify-content:space-between;width:calc(332*var(--u));font-size:calc(11.5*var(--u));color:#CAC4D0}
+.prog{text-align:center;color:#CAC4D0;padding:0 calc(16*var(--u));height:calc(66*var(--u));display:grid;align-content:center;gap:calc(3*var(--u));letter-spacing:0}
+.prog p{text-wrap:balance;line-height:1.38}
+.prog b{white-space:nowrap;font-weight:600;color:#E6E0E9}
+.keys{display:flex;justify-content:space-between;align-items:flex-start;width:calc(348*var(--u));margin-top:auto}
+.keys button{width:calc(46*var(--u));grid-auto-flow:row;gap:calc(9*var(--u));font-size:calc(11*var(--u));line-height:1.3;color:#CAC4D0;white-space:nowrap;padding:calc(8*var(--u)) 0 0}
+.keys button svg.i{color:#E6E0E9}
+.keys button:active svg{transform:scale(.86)}
+.keys .pp{width:calc(56*var(--u));height:calc(56*var(--u));border-radius:calc(16*var(--u));background:#4F378B;color:#EADDFF;padding:0;box-shadow:0 calc(3*var(--u)) calc(8*var(--u)) rgba(0,0,0,.35)}
+.keys .pp:hover{background:#5B4299}
+.keys .pp svg.i{color:#EADDFF}
+.pp .b{display:none}.pp[aria-pressed=true] .a{display:none}.pp[aria-pressed=true] .b{display:block}
+.sec{display:flex;justify-content:space-around;width:calc(348*var(--u));margin-top:calc(20*var(--u))}
+.sec a{position:relative;width:calc(56*var(--u));height:calc(46*var(--u));color:#CAC4D0}
+.sec a:hover,.tabs a:hover{color:#fff}
+.sec em{position:absolute;top:0;left:55%;font:700 calc(10.5*var(--u))/1.35 "Manrope";background:#D0BCFF;color:#381E72;border-radius:calc(8*var(--u));padding:calc(1*var(--u)) calc(5*var(--u))}
+.tabs{display:flex;background:rgba(43,41,48,.95);border-radius:99px;padding:calc(3*var(--u));margin:calc(8*var(--u)) 0 calc(11*var(--u))}
+.tabs>*{width:calc(63*var(--u));height:calc(43*var(--u));border-radius:99px;display:grid;place-items:center;color:#CAC4D0}
+.tabs span{background:#36343B;color:#E6E0E9}
+.player .tip{grid-column:1/-1;font-size:15px;color:var(--soft);max-width:372px}
+noscript .app img{width:100%;height:100%;object-fit:cover}
+@media (prefers-reduced-motion:no-preference){.scr.on .halo{animation:halo 1.8s linear infinite}}
+@keyframes halo{from{r:4.5px;opacity:.5}to{r:13px;opacity:0}}
+@media (max-width:860px){.player{justify-content:center;justify-items:center;grid-template-columns:minmax(0,1fr);row-gap:30px}.app{width:min(100%,360px)}.shelf{order:-1;width:100%}}
 
 /* Палітурки: малюнок у SVG, написи текстом, розмір від ширини книги */
 .cover{position:absolute;inset:0;container-type:inline-size;background:var(--c);color:var(--f);display:none}
@@ -130,48 +189,22 @@ html:not(.js) .js-only{display:none!important}
 .c-dracula{--c:#EDBE3F;--f:#971019;--d:#971019}
 .c-mars{--c:#17398F;--f:#FFB07A;--d:#0C1F57}
 .c-pride{--c:#0F4C3E;--f:#E6C55C;--d:#0A3A2F}
-.stage .cover{filter:none;box-shadow:none}
-[data-book=hound] .front .c-hound,[data-book=dracula] .front .c-dracula,[data-book=mars] .front .c-mars,[data-book=pride] .front .c-pride{display:block}
-/* На полотні того самого кольору книжку тримає корінець і тінь краю */
-.front::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,.05) 4.5%,rgba(0,0,0,.2) 5.4%,transparent 7%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}
-.front{background:rgba(0,0,0,.2)}
-
-html:not(.js) .ring .fg,html:not(.js) .deck{display:none}
-html:not(.js) .player{grid-template-columns:minmax(0,1fr)}
+[data-book=hound] :is(.front,.blur) .c-hound,[data-book=dracula] :is(.front,.blur) .c-dracula,[data-book=mars] :is(.front,.blur) .c-mars,[data-book=pride] :is(.front,.blur) .c-pride{display:block}
+html:not(.js) .player{grid-template-columns:auto}
 html:not(.js) .top nav{margin-right:auto}
 .shelf{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;justify-content:center;min-width:0}
-.shelf label{position:relative;display:block;width:92px;aspect-ratio:4/5;border-radius:7px;cursor:pointer;transition:transform .2s}
+.shelf label{position:relative;display:block;width:84px;aspect-ratio:4/5;border-radius:7px;cursor:pointer;transition:transform .2s}
 .shelf label .cover{display:block;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.22),0 6px 14px rgba(0,0,0,.25)}
 .shelf input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
 .shelf label:has(:checked) .cover{box-shadow:0 0 0 3px var(--cloth),0 0 0 6px var(--foil)}
 .shelf label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:8px;border-radius:7px}
 .shelf label:hover{transform:translateX(-4px)}
-.deck{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:380px;width:100%;justify-self:center}
-.now{flex-wrap:wrap;row-gap:2px;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.now b{font:900 23px/1.15 var(--display)}
-.now b{min-width:0}
-.now span{font-size:16px;color:var(--soft);white-space:nowrap}
-.times{display:flex;justify-content:space-between;font-size:15px;color:var(--soft)}
-.keys{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.keys button{height:48px;min-width:48px;border-radius:24px;border:0;background:var(--panel);padding:0 13px;font-weight:600;font-size:15px;white-space:nowrap}
-.keys button:hover{background:color-mix(in srgb,var(--panel) 82%,var(--ink))}
-.keys .pp{flex:none;width:62px;height:62px;border-radius:50%;background:var(--foil);color:var(--on-foil);padding:0;display:grid;place-items:center}
-.keys .pp:hover{background:var(--foil);filter:brightness(1.07)}
-.pp svg{width:26px;height:26px}
-.pp .b{display:none}.pp[aria-pressed=true] .a{display:none}.pp[aria-pressed=true] .b{display:block}
-.player .tip{grid-column:1/-1;font-size:15px;color:var(--soft)}
-
 /* Повзунки */
 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer;touch-action:pan-y;--p:50%}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--foil) var(--p),var(--line) var(--p))}
 input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--foil) var(--p),var(--line) var(--p))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--ink);margin-top:-9px;border:0}
 input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--ink);border:0}
-.deck input[type=range]{height:28px}
-.deck input[type=range]::-webkit-slider-runnable-track{height:5px}
-.deck input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-6.5px;background:var(--foil)}
-.deck input[type=range]::-moz-range-track{height:5px}
-.deck input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--foil)}
 
 /* Спільне для розділів */
 section{padding:104px var(--edge)}
@@ -272,7 +305,6 @@ footer a:first-child{margin-right:auto}
 
 /* Одна поява на сторінку: рамка обкладинки домальовується до вашого місця */
 @media (prefers-reduced-motion:no-preference){
-  .js .ring .fg.go{transition:stroke-dashoffset 1.4s cubic-bezier(.3,.1,.1,1)}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -281,7 +313,7 @@ footer a:first-child{margin-right:auto}
 
 @media (max-width:1100px){
   .top nav{display:none}
-  .hero{gap:24px 40px;grid-template-columns:minmax(0,1fr) minmax(0,440px)}
+  .hero{gap:24px 32px}
   .lib,.night .in{gap:48px}
   .steps{grid-template-columns:1fr 1fr}
   .speeds li{grid-template-columns:180px minmax(0,1fr) 60px 150px;gap:18px}
@@ -296,9 +328,6 @@ footer a:first-child{margin-right:auto}
   .hero{grid-template-columns:minmax(0,1fr);padding-top:20px;padding-bottom:56px;gap:44px}
   .hero-text{gap:20px}
   .lead,.head p,.deal{font-size:18px}
-  .player{grid-template-columns:minmax(0,1fr);max-width:460px;width:100%;justify-self:center}
-  .stage{max-width:300px}
-  .player>*{min-width:0}
   .shelf{flex-direction:row;order:-1;gap:14px}
   .shelf label{width:auto;flex:0 1 74px}
   .shelf label:hover{transform:none}
@@ -329,12 +358,13 @@ footer a:first-child{margin-right:auto}
   .steps li{display:grid;grid-template-columns:84px 1fr;gap:0 12px}
   .steps time{grid-row:span 2;margin:0}
   .home{padding:26px}
-  .keys button{padding:0 9px}
   .hero-text .play{width:100%;justify-content:center}
 }
 
 @media (pointer:coarse){footer a,.cta a:not(.play){padding:11px 0}.top .brand{padding:7px 0}}
 @media (max-width:380px){.top .play svg{display:none}.top .play{padding:10px}.brand{font-size:19px}.lang button{padding:10px 5px}}
+@media (pointer:coarse){.fbtn::after,.tog button::after{content:"";position:absolute;inset:-6px}.tog button{position:relative}.tog{overflow:visible}.tog button:first-child{border-radius:99px 0 0 99px}.tog button+button{border-radius:0 99px 99px 0}}
+.front .cover .t{font-size:9.6cqw;top:5%}
 </style>
 </head>
 <body>
@@ -366,23 +396,62 @@ footer a:first-child{margin-right:auto}
     </div>
     <p class="small"><span lang="uk">Без акаунта й без реклами. Android 8.0 або новіший.</span><span lang="en">No account and no ads. Android 8.0 or newer.</span></p>
   </div>
-  <div class="player" role="group" aria-label="Демонстрація плеєра" data-alt-uk="Демонстрація плеєра" data-alt-en="Player demo">
-    <div class="stage">
-      <div class="flip">
-        <div class="face front"><div class="cover c-hound" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <div class="player">
+    <noscript><div class="app"><img src="media/player-baskervilles.webp" alt="" width="540" height="1101"></div></noscript>
+    <div class="app js-only" role="group" aria-label="Демонстрація плеєра" data-alt-uk="Демонстрація плеєра" data-alt-en="Player demo">
+      <div class="blur" aria-hidden="true"><div class="cover c-hound" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
   <g fill="var(--d)" transform="translate(200 300)"><path d="M0-6C24-6 32 14 48 30 62 45 52 70 30 68 18 67 10 60 0 60S-18 67-30 68C-52 70-62 45-48 30-32 14-24-6 0-6Z"/><ellipse cx="-23" cy="-46" rx="17" ry="26" transform="rotate(-6 -23 -46)"/><ellipse cx="23" cy="-46" rx="17" ry="26" transform="rotate(6 23 -46)"/><ellipse cx="-61" cy="-13" rx="15" ry="23" transform="rotate(-24 -61 -13)"/><ellipse cx="61" cy="-13" rx="15" ry="23" transform="rotate(24 61 -13)"/>
-  <path d="M-31-78l5-15 7 14zM31-78l-5-15-7 14zM-76-36l-3-15 12 9zM76-36l3-15-12 9z"/></g></svg><div class="t"><span lang="uk">Собака Баскервілів</span><span lang="en">The Hound of the Baskervilles</span></div><div class="a"><span lang="uk">Артур Конан Дойл</span><span lang="en">Arthur Conan Doyle</span></div></div>
-          <div class="cover c-dracula" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
-  <g fill="var(--c)" transform="translate(200 290)"><path d="M0-22 9-40 15-22C22-20 24-12 26-4 44-34 74-44 104-36 92-22 92-6 98 14 84 4 72 6 66 24 56 10 42 12 34 28 26 20 16 26 0 56Z"/><path d="M0-22-9-40-15-22C-22-20-24-12-26-4-44-34-74-44-104-36-92-22-92-6-98 14-84 4-72 6-66 24-56 10-42 12-34 28-26 20-16 26 0 56Z"/></g></svg><div class="t"><span lang="uk">Дракула</span><span lang="en">Dracula</span></div><div class="a"><span lang="uk">Брем Стокер</span><span lang="en">Bram Stoker</span></div></div>
-          <div class="cover c-mars" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
-  <clipPath id="pl3"><circle cx="200" cy="292" r="116"/></clipPath>
-  <g clip-path="url(#pl3)"><path d="M84 254C112 236 140 250 158 240 182 228 196 246 190 264 184 284 206 292 200 314 194 336 168 330 158 312 146 292 112 300 84 292Z" fill="var(--d)"/><path d="M226 330C250 318 276 330 322 312V372C290 372 268 392 244 378 224 366 210 340 226 330Z" fill="var(--d)"/><path d="M236 226C256 212 280 224 300 218 318 214 330 236 330 250 304 246 290 262 266 256 246 252 226 240 236 226Z" fill="var(--d)"/><path d="M146 172H254C244 196 226 190 206 198 186 204 160 198 146 172Z" fill="var(--c)"/><path d="M196 306 236 336M200 262 238 236M168 326 190 412M262 256 256 324" stroke="var(--d)" stroke-width="4" fill="none"/></g>
-  <circle cx="66" cy="196" r="17" fill="var(--f)"/><circle cx="341" cy="381" r="11" fill="var(--f)"/></svg><div class="t"><span lang="uk">Принцеса Марса</span><span lang="en">A Princess of Mars</span></div><div class="a"><span lang="uk">Едґар Райс Барроуз</span><span lang="en">Edgar Rice Burroughs</span></div></div>
-          <div class="cover c-pride" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><path d="M200 388V162" transform="rotate(-62 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(0 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(62 200 388)" stroke="var(--f)" stroke-width="2.4"/><g transform="translate(200 388) rotate(-62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-18.666666666666664) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(18.66666666666667) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g>
-  <path d="M200 402C184 384 186 362 193 348 188 336 192 324 202 324 209 324 212 330 218 334 211 336 208 340 208 348 216 364 216 386 200 402Z" fill="var(--f)" stroke="var(--c)" stroke-width="4"/></svg><div class="t"><span lang="uk">Гордість і упередження</span><span lang="en">Pride and Prejudice</span></div><div class="a"><span lang="uk">Джейн Остін</span><span lang="en">Jane Austen</span></div></div></div>
-        <div class="face rear"><ul id="chapters"></ul></div>
+  <path d="M-31-78l5-15 7 14zM31-78l-5-15-7 14zM-76-36l-3-15 12 9zM76-36l3-15-12 9z"/></g></svg><div class="t"><span lang="uk">Собака Баскервілів</span><span lang="en">The Hound of the Baskervilles</span></div><div class="a"><span lang="uk">Артур Конан Дойл</span><span lang="en">Arthur Conan Doyle</span></div></div><div class="cover c-dracula" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <g fill="var(--c)" transform="translate(200 290)"><path d="M0-22 9-40 15-22C22-20 24-12 26-4 44-34 74-44 104-36 92-22 92-6 98 14 84 4 72 6 66 24 56 10 42 12 34 28 26 20 16 26 0 56Z"/><path d="M0-22-9-40-15-22C-22-20-24-12-26-4-44-34-74-44-104-36-92-22-92-6-98 14-84 4-72 6-66 24-56 10-42 12-34 28-26 20-16 26 0 56Z"/></g></svg><div class="t"><span lang="uk">Дракула</span><span lang="en">Dracula</span></div><div class="a"><span lang="uk">Брем Стокер</span><span lang="en">Bram Stoker</span></div></div><div class="cover c-mars" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <clipPath id="pl11"><circle cx="200" cy="292" r="116"/></clipPath>
+  <g clip-path="url(#pl11)"><path d="M84 254C112 236 140 250 158 240 182 228 196 246 190 264 184 284 206 292 200 314 194 336 168 330 158 312 146 292 112 300 84 292Z" fill="var(--d)"/><path d="M226 330C250 318 276 330 322 312V372C290 372 268 392 244 378 224 366 210 340 226 330Z" fill="var(--d)"/><path d="M236 226C256 212 280 224 300 218 318 214 330 236 330 250 304 246 290 262 266 256 246 252 226 240 236 226Z" fill="var(--d)"/><path d="M146 172H254C244 196 226 190 206 198 186 204 160 198 146 172Z" fill="var(--c)"/><path d="M196 306 236 336M200 262 238 236M168 326 190 412M262 256 256 324" stroke="var(--d)" stroke-width="4" fill="none"/></g>
+  <circle cx="66" cy="196" r="17" fill="var(--f)"/><circle cx="341" cy="381" r="11" fill="var(--f)"/></svg><div class="t"><span lang="uk">Принцеса Марса</span><span lang="en">A Princess of Mars</span></div><div class="a"><span lang="uk">Едґар Райс Барроуз</span><span lang="en">Edgar Rice Burroughs</span></div></div><div class="cover c-pride" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><path d="M200 388V162" transform="rotate(-62 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(0 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(62 200 388)" stroke="var(--f)" stroke-width="2.4"/><g transform="translate(200 388) rotate(-62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-18.666666666666664) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(18.66666666666667) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g>
+  <path d="M200 402C184 384 186 362 193 348 188 336 192 324 202 324 209 324 212 330 218 334 211 336 208 340 208 348 216 364 216 386 200 402Z" fill="var(--f)" stroke="var(--c)" stroke-width="4"/></svg><div class="t"><span lang="uk">Гордість і упередження</span><span lang="en">Pride and Prejudice</span></div><div class="a"><span lang="uk">Джейн Остін</span><span lang="en">Jane Austen</span></div></div></div><div class="scrim"></div>
+      <div class="scr">
+        <div class="stage">
+          <div class="flip">
+            <div class="face front"><div class="cover c-hound" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <g fill="var(--d)" transform="translate(200 300)"><path d="M0-6C24-6 32 14 48 30 62 45 52 70 30 68 18 67 10 60 0 60S-18 67-30 68C-52 70-62 45-48 30-32 14-24-6 0-6Z"/><ellipse cx="-23" cy="-46" rx="17" ry="26" transform="rotate(-6 -23 -46)"/><ellipse cx="23" cy="-46" rx="17" ry="26" transform="rotate(6 23 -46)"/><ellipse cx="-61" cy="-13" rx="15" ry="23" transform="rotate(-24 -61 -13)"/><ellipse cx="61" cy="-13" rx="15" ry="23" transform="rotate(24 61 -13)"/>
+  <path d="M-31-78l5-15 7 14zM31-78l-5-15-7 14zM-76-36l-3-15 12 9zM76-36l3-15-12 9z"/></g></svg><div class="t"><span lang="uk">Собака Баскервілів</span><span lang="en">The Hound of the Baskervilles</span></div><div class="a"><span lang="uk">Артур Конан Дойл</span><span lang="en">Arthur Conan Doyle</span></div></div><div class="cover c-dracula" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <g fill="var(--c)" transform="translate(200 290)"><path d="M0-22 9-40 15-22C22-20 24-12 26-4 44-34 74-44 104-36 92-22 92-6 98 14 84 4 72 6 66 24 56 10 42 12 34 28 26 20 16 26 0 56Z"/><path d="M0-22-9-40-15-22C-22-20-24-12-26-4-44-34-74-44-104-36-92-22-92-6-98 14-84 4-72 6-66 24-56 10-42 12-34 28-26 20-16 26 0 56Z"/></g></svg><div class="t"><span lang="uk">Дракула</span><span lang="en">Dracula</span></div><div class="a"><span lang="uk">Брем Стокер</span><span lang="en">Bram Stoker</span></div></div><div class="cover c-mars" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
+  <clipPath id="pl19"><circle cx="200" cy="292" r="116"/></clipPath>
+  <g clip-path="url(#pl19)"><path d="M84 254C112 236 140 250 158 240 182 228 196 246 190 264 184 284 206 292 200 314 194 336 168 330 158 312 146 292 112 300 84 292Z" fill="var(--d)"/><path d="M226 330C250 318 276 330 322 312V372C290 372 268 392 244 378 224 366 210 340 226 330Z" fill="var(--d)"/><path d="M236 226C256 212 280 224 300 218 318 214 330 236 330 250 304 246 290 262 266 256 246 252 226 240 236 226Z" fill="var(--d)"/><path d="M146 172H254C244 196 226 190 206 198 186 204 160 198 146 172Z" fill="var(--c)"/><path d="M196 306 236 336M200 262 238 236M168 326 190 412M262 256 256 324" stroke="var(--d)" stroke-width="4" fill="none"/></g>
+  <circle cx="66" cy="196" r="17" fill="var(--f)"/><circle cx="341" cy="381" r="11" fill="var(--f)"/></svg><div class="t"><span lang="uk">Принцеса Марса</span><span lang="en">A Princess of Mars</span></div><div class="a"><span lang="uk">Едґар Райс Барроуз</span><span lang="en">Edgar Rice Burroughs</span></div></div><div class="cover c-pride" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><path d="M200 388V162" transform="rotate(-62 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(0 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(62 200 388)" stroke="var(--f)" stroke-width="2.4"/><g transform="translate(200 388) rotate(-62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-18.666666666666664) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(18.66666666666667) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g>
+  <path d="M200 402C184 384 186 362 193 348 188 336 192 324 202 324 209 324 212 330 218 334 211 336 208 340 208 348 216 364 216 386 200 402Z" fill="var(--f)" stroke="var(--c)" stroke-width="4"/></svg><div class="t"><span lang="uk">Гордість і упередження</span><span lang="en">Pride and Prejudice</span></div><div class="a"><span lang="uk">Джейн Остін</span><span lang="en">Jane Austen</span></div></div><button type="button" class="fbtn" id="turn" aria-label="Показати глави" data-alt-uk="Показати глави" data-alt-en="Show chapters"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.5"/><path d="M9 6h11M9 12h11M9 18h11"/></svg></button></div>
+            <div class="face rear">
+              <div class="tog"><button type="button" id="tch" aria-pressed="true"><span lang="uk">Глави</span><span lang="en">Chapters</span></button><button type="button" id="tab" aria-pressed="false"><span lang="uk">Про книгу</span><span lang="en">About book</span></button></div>
+              <ul id="chapters"></ul><dl id="about" hidden></dl>
+              <button type="button" class="fbtn" id="unturn" aria-label="Показати обкладинку" data-alt-uk="Показати обкладинку" data-alt-en="Show the cover"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 6v3l4-4-4-4v3c-4.420 0-8 3.580-8 8 0 1.570.46 3.030 1.240 4.260L6.700 14.800C6.250 13.970 6 13.010 6 12c0-3.310 2.690-6 6-6zm6.760 1.740L17.300 9.200c.44.840.7 1.790.7 2.800 0 3.310-2.690 6-6 6v-3l-4 4 4 4v-3c4.420 0 8-3.580 8-8 0-1.570-.46-3.030-1.240-4.260z"/></svg></button>
+            </div>
+          </div>
+          <svg class="ring" viewBox="0 0 306 306" aria-hidden="true"><path class="bg" d="M153 6H275A25 25 0 0 1 300 31V275A25 25 0 0 1 275 300H31A25 25 0 0 1 6 275V31A25 25 0 0 1 31 6Z"/><path class="cut"/><path class="fg" d="M153 6H275A25 25 0 0 1 300 31V275A25 25 0 0 1 275 300H31A25 25 0 0 1 6 275V31A25 25 0 0 1 31 6Z"/><circle class="halo" r="4.5"/><circle class="hw" r="4.5" fill="#fff"/><circle class="hd" r="3"/></svg>
+        </div>
+        <div class="meta"><p class="bt" id="bt"></p><p class="au" id="au"></p><p class="ch" id="ch"></p><p class="fi num" id="fi"></p></div>
+        <div class="bar"><canvas></canvas><input type="range" id="seek" min="0" max="100" value="0" step="1" aria-label="Місце в главі" data-alt-uk="Місце в главі" data-alt-en="Position in chapter"></div>
+        <div class="tm num"><span id="t0"></span><span id="t1"></span></div>
+        <div class="prog num"><p id="pc"></p><p id="pb"></p></div>
+        <div class="keys">
+          <button type="button" id="pv" aria-label="Попередня глава" data-alt-uk="Попередня глава" data-alt-en="Previous chapter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L9 12l9 6zM5.5 6v12"/></svg><span lang="uk">глава</span><span lang="en">chapter</span></button>
+          <button type="button" id="b3" aria-label="3 хвилини назад" data-alt-uk="3 хвилини назад" data-alt-en="Back 3 minutes"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 17l-5-5 5-5M18.5 17l-5-5 5-5" stroke-width="2.2"/></svg><span lang="uk">3 хв</span><span lang="en">3 min</span></button>
+          <button type="button" id="bk" aria-label="30 секунд назад" data-alt-uk="30 секунд назад" data-alt-en="Back 30 seconds"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9c-2.520 0-4.930 1-6.740 2.740L3 8M3 3v5h5"/></svg><span lang="uk">30 с</span><span lang="en">30 s</span></button>
+          <button type="button" id="pp" class="pp" aria-pressed="false" aria-label="Грати" data-alt-uk="Грати" data-alt-en="Play"><svg class="i a" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke-width="2.5" d="M9 6.800L17.800 12 9 17.200z"/></svg><svg class="i b" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.300 7.200v9.600M15.700 7.200v9.600" stroke-width="3.4"/></svg></button>
+          <button type="button" id="fw" aria-label="30 секунд вперед" data-alt-uk="30 секунд вперед" data-alt-en="Forward 30 seconds"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.520 0 4.930 1 6.740 2.740L21 8M21 3v5h-5"/></svg><span lang="uk">30 с</span><span lang="en">30 s</span></button>
+          <button type="button" id="f1" aria-label="1 хвилина вперед" data-alt-uk="1 хвилина вперед" data-alt-en="Forward 1 minute"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.500 17l5-5-5-5M5.500 17l5-5-5-5" stroke-width="2.2"/></svg><span lang="uk">1 хв</span><span lang="en">1 min</span></button>
+          <button type="button" id="nx" aria-label="Наступна глава" data-alt-uk="Наступна глава" data-alt-en="Next chapter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l9 6-9 6zM18.500 6v12"/></svg><span lang="uk">глава</span><span lang="en">chapter</span></button>
+        </div>
+        <div class="sec">
+          <a href="#plus" aria-label="Закладки" data-alt-uk="Закладки" data-alt-en="Bookmarks"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></a>
+          <a href="#sleep" aria-label="Історія слухання" data-alt-uk="Історія слухання" data-alt-en="Listening history"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.750 9.750 0 0 0-6.740 2.740L3 8M3 3v5h5M12 7v5l4 2"/></svg></a>
+          <a href="#speed" aria-label="Швидкість" data-alt-uk="Швидкість" data-alt-en="Speed"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.340 19a10 10 0 1 1 17.320 0M12 14l4-4"/></svg><em id="bs"></em></a>
+          <a href="#sleep" aria-label="Таймер сну" data-alt-uk="Таймер сну" data-alt-en="Sleep timer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6.360 6.360 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></a>
+          <a href="#plus" aria-label="Еквалайзер" data-alt-uk="Еквалайзер" data-alt-en="Equalizer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12v6M12 6v12M18 9.500V18" stroke-width="3"/></svg></a>
+        </div>
+        <div class="tabs">
+          <a href="#library" aria-label="Бібліотека" data-alt-uk="Бібліотека" data-alt-en="Library"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2,4 h6 a4,4 0 0 1 4,4 v13 a3,3 0 0 0 -3,-3 H2 Z M22,4 h-6 a4,4 0 0 0 -4,4 v13 a3,3 0 0 1 3,-3 h7 Z"/></svg></a>
+          <span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 0a9 9 0 0 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z"/></svg></span>
+          <a href="#rewind" aria-label="Налаштування" data-alt-uk="Налаштування" data-alt-en="Settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21,5 L16,5 M10,5 L3,5 M21,12 L14,12 M8,12 L3,12 M21,19 L18,19 M12,19 L3,19 M16,3 L16,7 M8,10 L8,14 M18,17 L18,21"/></svg></a>
+        </div>
       </div>
-      <svg class="ring" viewBox="0 0 400 500" aria-hidden="true"><path class="bg" d="M200 4H374A22 22 0 0 1 396 26V474A22 22 0 0 1 374 496H26A22 22 0 0 1 4 474V26A22 22 0 0 1 26 4Z"/><path class="fg" d="M200 4H374A22 22 0 0 1 396 26V474A22 22 0 0 1 374 496H26A22 22 0 0 1 4 474V26A22 22 0 0 1 26 4Z"/><path class="cut"/></svg>
     </div>
     <fieldset class="shelf js-only"><legend class="sr"><span lang="uk">Виберіть книгу</span><span lang="en">Choose a book</span></legend><label><input type="radio" name="book" value="hound" checked><span class="sr"><span lang="uk">Собака Баскервілів</span><span lang="en">The Hound of the Baskervilles</span></span><div class="cover c-hound" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
   <g fill="var(--d)" transform="translate(200 300)"><path d="M0-6C24-6 32 14 48 30 62 45 52 70 30 68 18 67 10 60 0 60S-18 67-30 68C-52 70-62 45-48 30-32 14-24-6 0-6Z"/><ellipse cx="-23" cy="-46" rx="17" ry="26" transform="rotate(-6 -23 -46)"/><ellipse cx="23" cy="-46" rx="17" ry="26" transform="rotate(6 23 -46)"/><ellipse cx="-61" cy="-13" rx="15" ry="23" transform="rotate(-24 -61 -13)"/><ellipse cx="61" cy="-13" rx="15" ry="23" transform="rotate(24 61 -13)"/>
@@ -390,24 +459,12 @@ footer a:first-child{margin-right:auto}
       <label><input type="radio" name="book" value="dracula"><span class="sr"><span lang="uk">Дракула</span><span lang="en">Dracula</span></span><div class="cover c-dracula" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
   <g fill="var(--c)" transform="translate(200 290)"><path d="M0-22 9-40 15-22C22-20 24-12 26-4 44-34 74-44 104-36 92-22 92-6 98 14 84 4 72 6 66 24 56 10 42 12 34 28 26 20 16 26 0 56Z"/><path d="M0-22-9-40-15-22C-22-20-24-12-26-4-44-34-74-44-104-36-92-22-92-6-98 14-84 4-72 6-66 24-56 10-42 12-34 28-26 20-16 26 0 56Z"/></g></svg><div class="t"><span lang="uk">Дракула</span><span lang="en">Dracula</span></div><div class="a"><span lang="uk">Брем Стокер</span><span lang="en">Bram Stoker</span></div></div></label>
       <label><input type="radio" name="book" value="mars"><span class="sr"><span lang="uk">Принцеса Марса</span><span lang="en">A Princess of Mars</span></span><div class="cover c-mars" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><circle cx="200" cy="292" r="116" fill="var(--f)"/>
-  <clipPath id="pl7"><circle cx="200" cy="292" r="116"/></clipPath>
-  <g clip-path="url(#pl7)"><path d="M84 254C112 236 140 250 158 240 182 228 196 246 190 264 184 284 206 292 200 314 194 336 168 330 158 312 146 292 112 300 84 292Z" fill="var(--d)"/><path d="M226 330C250 318 276 330 322 312V372C290 372 268 392 244 378 224 366 210 340 226 330Z" fill="var(--d)"/><path d="M236 226C256 212 280 224 300 218 318 214 330 236 330 250 304 246 290 262 266 256 246 252 226 240 236 226Z" fill="var(--d)"/><path d="M146 172H254C244 196 226 190 206 198 186 204 160 198 146 172Z" fill="var(--c)"/><path d="M196 306 236 336M200 262 238 236M168 326 190 412M262 256 256 324" stroke="var(--d)" stroke-width="4" fill="none"/></g>
+  <clipPath id="pl3"><circle cx="200" cy="292" r="116"/></clipPath>
+  <g clip-path="url(#pl3)"><path d="M84 254C112 236 140 250 158 240 182 228 196 246 190 264 184 284 206 292 200 314 194 336 168 330 158 312 146 292 112 300 84 292Z" fill="var(--d)"/><path d="M226 330C250 318 276 330 322 312V372C290 372 268 392 244 378 224 366 210 340 226 330Z" fill="var(--d)"/><path d="M236 226C256 212 280 224 300 218 318 214 330 236 330 250 304 246 290 262 266 256 246 252 226 240 236 226Z" fill="var(--d)"/><path d="M146 172H254C244 196 226 190 206 198 186 204 160 198 146 172Z" fill="var(--c)"/><path d="M196 306 236 336M200 262 238 236M168 326 190 412M262 256 256 324" stroke="var(--d)" stroke-width="4" fill="none"/></g>
   <circle cx="66" cy="196" r="17" fill="var(--f)"/><circle cx="341" cy="381" r="11" fill="var(--f)"/></svg><div class="t"><span lang="uk">Принцеса Марса</span><span lang="en">A Princess of Mars</span></div><div class="a"><span lang="uk">Едґар Райс Барроуз</span><span lang="en">Edgar Rice Burroughs</span></div></div></label>
       <label><input type="radio" name="book" value="pride"><span class="sr"><span lang="uk">Гордість і упередження</span><span lang="en">Pride and Prejudice</span></span><div class="cover c-pride" aria-hidden="true"><svg viewBox="0 0 400 500" aria-hidden="true"><path d="M200 388V162" transform="rotate(-62 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(-15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(0 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(15.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(31 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(46.5 200 388)" stroke="var(--f)" stroke-width="2.4"/><path d="M200 388V162" transform="rotate(62 200 388)" stroke="var(--f)" stroke-width="2.4"/><g transform="translate(200 388) rotate(-62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(15.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(31) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(46.5) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(62) translate(0 -226) scale(1)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-18.666666666666664) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(18.66666666666667) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(37.33333333333333) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(56) translate(0 -160) scale(0.92)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(-24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(0) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(24) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g><g transform="translate(200 388) rotate(48) translate(0 -102) scale(0.8)"><path d="M0 34C-20 14-20-24 0-34 20-24 20 14 0 34Z" fill="var(--f)"/><ellipse cy="-9" rx="10" ry="13" fill="var(--c)"/><circle cy="-6" r="5.4" fill="var(--f)"/></g>
   <path d="M200 402C184 384 186 362 193 348 188 336 192 324 202 324 209 324 212 330 218 334 211 336 208 340 208 348 216 364 216 386 200 402Z" fill="var(--f)" stroke="var(--c)" stroke-width="4"/></svg><div class="t"><span lang="uk">Гордість і упередження</span><span lang="en">Pride and Prejudice</span></div><div class="a"><span lang="uk">Джейн Остін</span><span lang="en">Jane Austen</span></div></div></label></fieldset>
-    <div class="deck">
-      <div class="now"><b data-k="hound"><span lang="uk">Собака Баскервілів</span><span lang="en">The Hound of the Baskervilles</span></b><b data-k="dracula" hidden><span lang="uk">Дракула</span><span lang="en">Dracula</span></b><b data-k="mars" hidden><span lang="uk">Принцеса Марса</span><span lang="en">A Princess of Mars</span></b><b data-k="pride" hidden><span lang="uk">Гордість і упередження</span><span lang="en">Pride and Prejudice</span></b><span id="ch" class="num"><span lang="uk">Глава 4 з 15</span><span lang="en">Chapter 4 of 15</span></span></div>
-      <div class="js-only"><input type="range" id="seek" min="0" max="100" value="0" step="1" aria-label="Місце в главі" data-alt-uk="Місце в главі" data-alt-en="Position in chapter"><div class="times num"><span id="t0"></span><span id="t1"></span></div></div>
-      <div class="keys js-only">
-        <button type="button" id="turn" aria-pressed="false"><span lang="uk">Глави</span><span lang="en">Chapters</span></button>
-        <button type="button" id="bk" aria-label="30 секунд назад" data-alt-uk="30 секунд назад" data-alt-en="Back 30 seconds">−30</button>
-        <button type="button" id="pp" class="pp" aria-pressed="false" aria-label="Грати" data-alt-uk="Грати" data-alt-en="Play"><svg class="a" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.2v15.6c0 .8.9 1.3 1.6.9l12-7.8a1 1 0 0 0 0-1.8l-12-7.8C7.900 2.900 7 3.400 7 4.200z"/></svg><svg class="b" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.4"/></svg></button>
-        <button type="button" id="fw" aria-label="30 секунд вперед" data-alt-uk="30 секунд вперед" data-alt-en="Forward 30 seconds">+30</button>
-        <span id="pct" class="num" style="min-width:3.4em;text-align:right;font-weight:700">23%</span>
-      </div>
-      <div class="times num"><span id="heard"></span><span id="left"></span></div>
-    </div>
-    <p class="tip js-only"><span lang="uk">Рамка показує прогрес усієї книги, кольори йдуть з обкладинки, як у застосунку. Виберіть іншу книгу. Демо без звуку, час іде в 60 разів швидше.</span><span lang="en">The frame is your progress through the whole book, and the colours come from the cover, as in the app. Pick another book. The demo is silent and runs 60 times faster.</span></p>
+    <p class="tip js-only"><span lang="uk">Це екран плеєра з застосунку, кнопки працюють. Звуку в демо немає. Виберіть іншу книгу, і кольори зміняться.</span><span lang="en">This is the player screen from the app, and the buttons work. The demo is silent. Pick another book and the colours change.</span></p>
   </div>
 </section>
 
@@ -591,8 +648,8 @@ footer a:first-child{margin-right:auto}
   function fill(r) { r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
 
   /* Книги. Тривалість і швидкість ті самі, що в бібліотеці на знімках нижче. */
-  var B = { hound: { t: 21180, v: 1.1, p: .23, n: 15 }, dracula: { t: 59472, v: 1.4, p: .51, n: 27 },
-            mars: { t: 25776, v: 1.2, p: .78, n: 29 }, pride: { t: 47160, v: 1, p: .35, n: 61 } };
+  var B = { hound: { t: 21180, v: 1.1, p: .23, n: 15 }, dracula: { t: 59472, v: 1.4, p: .518, n: 27 },
+            mars: { t: 25776, v: 1.2, p: .788, n: 29 }, pride: { t: 47160, v: 1, p: .35, n: 61 } };
   Object.keys(B).forEach(function (k, j) {
     var b = B[k], w = [], sum = 0, i;
     for (i = 0; i < b.n; i++) { w[i] = 1 + .45 * Math.sin(i * 2.4 + j) + .25 * Math.sin(i * 5.1); sum += w[i]; }
@@ -600,40 +657,107 @@ footer a:first-child{margin-right:auto}
     b.pos = b.p * b.t;
   });
   var cur = 'hound', playing = false, last = 0;
+  var NAMES = {"hound":["Собака Баскервілів","The Hound of the Baskervilles","Артур Конан Дойл","Arthur Conan Doyle"],"dracula":["Дракула","Dracula","Брем Стокер","Bram Stoker"],"mars":["Принцеса Марса","A Princess of Mars","Едґар Райс Барроуз","Edgar Rice Burroughs"],"pride":["Гордість і упередження","Pride and Prejudice","Джейн Остін","Jane Austen"]};
+  function name(i) { return NAMES[cur][lang === 'uk' ? i : i + 1]; }
   function chap(b) { var i = 0; while (i < b.n - 1 && b.pos >= b.c[i + 1] - .01) i++; return i; }
+  function two(x) { return (x < 10 ? '0' : '') + x; }
+  function mmss(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' : '') + two(m) + ':' + two(s % 60); }
+  function ms(s) { s = Math.max(0, Math.round(s)); return s >= 3600 ? dur(s) : Math.floor(s / 60) + L[lang].m + ' ' + s % 60 + L[lang].sec; }
 
-  var fg = $('.ring .fg'), cut = $('.ring .cut'), seek = $('#seek'), list = $('#chapters'), pp = $('#pp'), flip = $('.flip');
+  var ring = $('.ring'), fg = $('.fg', ring), cut = $('.cut', ring), heads = $$('circle', ring), scr = $('.scr'),
+      seek = $('#seek'), list = $('#chapters'), pp = $('#pp'), flip = $('.flip');
   var LEN = fg.getTotalLength();
   fg.style.strokeDasharray = LEN + ' ' + LEN;
+  /* Засічки глав: усередину, у зазор між рамкою й обкладинкою; надто близькі пропускаються */
   function drawCuts() {
-    var b = B[cur], d = '';
+    var b = B[cur], d = '', prev = -99;
     for (var i = 1; i < b.n; i++) {
-      var l = b.c[i] / b.t * LEN, p = fg.getPointAtLength(l), q = fg.getPointAtLength(l + .5), dx = q.x - p.x, dy = q.y - p.y, k = 5 / Math.hypot(dx, dy);
-      d += 'M' + (p.x - dy * k).toFixed(1) + ' ' + (p.y + dx * k).toFixed(1) + 'L' + (p.x + dy * k).toFixed(1) + ' ' + (p.y - dx * k).toFixed(1);
+      var l = b.c[i] / b.t * LEN; if (l - prev < 5) continue; prev = l;
+      var p = fg.getPointAtLength(l), q = fg.getPointAtLength(l + .5), dx = (q.x - p.x) * 2, dy = (q.y - p.y) * 2;
+      d += 'M' + (p.x - dy * 1.5).toFixed(1) + ' ' + (p.y + dx * 1.5).toFixed(1) + 'L' + (p.x - dy * 4).toFixed(1) + ' ' + (p.y + dx * 4).toFixed(1);
     }
     cut.setAttribute('d', d);
-    cut.style.strokeWidth = b.n > 40 ? 1.6 : 2.6;
   }
+  /* Рамка доганяє справжнє місце: довго при появі, коротко після стрибка */
+  var shown = 0, tw = null;
+  function drawRing() {
+    fg.style.strokeDashoffset = LEN * (1 - shown);
+    var p = fg.getPointAtLength(LEN * shown);
+    heads.forEach(function (c) { c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); });
+  }
+  function tween(time) {
+    if (still) { shown = B[cur].pos / B[cur].t; return drawRing(); }
+    var from = shown, t0 = performance.now(), me = tw = {};
+    (function f(now) {
+      if (tw !== me) return;
+      var u = Math.min(1, Math.max(0, (now - t0) / time)), e = .5 - Math.cos(Math.PI * u) / 2;
+      shown = from + (B[cur].pos / B[cur].t - from) * e; drawRing();
+      if (u < 1) requestAnimationFrame(f); else tw = null;
+    })(t0);
+  }
+
+  /* Хвиля смуги: ті самі три шари, довжини й періоди, що у WavySeekBar застосунку */
+  var cv = $('.bar canvas'), cx = cv.getContext('2d'), wav = 0, acc = [229, 56, 59];
+  var LAY = [[130, 2300, 2000, .9, .59, 1, 0], [170, 3100, 2500, 1, .65, -1, 2.1], [95, 1750, 2200, .7, .59, 1, 4.2]];
+  function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; var a = Math.max(r, g, b), i = Math.min(r, g, b), l = (a + i) / 2, d = a - i, h = 0, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    if (d) h = a === r ? ((g - b) / d + 6) % 6 : a === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s * 100, l * 100]; }
+  function css(h, s, l, o) { return 'hsla(' + h + ',' + s + '%,' + l + '%,' + o + ')'; }
+  function smooth(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
+  var TAU = Math.PI * 2;
+  function drawBar() {
+    var r = cv.clientWidth, w = 348, k = r / w, dpr = Math.min(3, window.devicePixelRatio || 1); if (!r) return;
+    if (cv.width !== Math.round(r * dpr)) { cv.width = Math.round(r * dpr); cv.height = Math.round(cv.clientHeight * dpr); }
+    cx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0); cx.clearRect(0, 0, w, 40);
+    var x0 = 9, x1 = w - 9, cy = 20, top = cy - 3, bot = cy + 3, f = seek.max > 0 ? seek.value / seek.max : 0, hx = x0 + (x1 - x0) * f, t = performance.now();
+    var c = hsl(acc[0], acc[1], acc[2]), main = css(c[0], c[1], c[2], 1);
+    var cols = [[c[0], c[1], c[2]], [c[0], c[1] * .85, c[2] + (100 - c[2]) * .45], [(c[0] + 28) % 360, c[1], Math.min(75, c[2] + 10)]];
+    function bar(a, b) { if (b - a < 1) return; cx.beginPath(); cx.roundRect(a, top, b - a, 6, Math.min(3, (b - a) / 2)); cx.fill(); }
+    cx.fillStyle = 'rgba(230,224,233,.28)'; bar(hx + 13, x1);
+    if (wav > .03 && hx - x0 > 6) LAY.forEach(function (y, n) {
+      var fade = Math.min(64, (hx - x0) / 2), br = TAU * (t % y[2]) / y[2], ph = TAU * (t % y[1]) / y[1], amp = 11 * wav * y[3] * (.55 + .45 * (.5 + .5 * Math.sin(br)));
+      cx.beginPath(); cx.moveTo(hx, bot); cx.lineTo(x0 + 3, bot); cx.arc(x0 + 3, cy, 3, Math.PI / 2, Math.PI * 1.5);
+      for (var x = x0 + 3; ; x = Math.min(x + 2, hx)) {
+        cx.lineTo(x, top - amp * smooth((x - x0) / ((hx - x0) * .35)) * smooth((hx - x) / fade) * (.5 + .5 * Math.sin(TAU / y[0] * (x - x0) - y[5] * ph + y[6])));
+        if (x >= hx) break;
+      }
+      cx.closePath(); cx.fillStyle = css(cols[n][0], cols[n][1], cols[n][2], y[4]); cx.fill();
+    });
+    cx.fillStyle = main; bar(x0, hx);
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(hx, cy, 9, 0, TAU); cx.fill();
+    cx.fillStyle = main; cx.beginPath(); cx.arc(hx, cy, 6.5, 0, TAU); cx.fill();
+  }
+
+  var EQ = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3" d="M6 12v6M12 6v12M18 9.5V18"/></svg>';
   var shownCh = -1;
   function buildList() {
     var b = B[cur], h = '';
-    for (var i = 0; i < b.n; i++) h += '<li><button type="button" data-i="' + i + '"><span>' + L[lang].ch + (i + 1) + '</span><span class="num">' + clock((b.c[i + 1] - b.c[i]) / b.v) + '</span></button></li>';
+    for (var i = 0; i < b.n; i++) h += '<li><button type="button" data-i="' + i + '"><span class="num">' + (i + 1) + '</span><span>' + L[lang].ch + (i + 1) + '</span><span class="d num">' + mmss((b.c[i + 1] - b.c[i]) / b.v) + '</span></button></li>';
     list.innerHTML = h; shownCh = -1;
+    var A = lang === 'uk' ? ['Автор', 'Тривалість на ', 'Глав'] : ['Author', 'Duration at ', 'Chapters'];
+    $('#about').innerHTML = '<dt>' + A[0] + '</dt><dd>' + name(2) + '</dd><dt>' + A[1] + spd(b.v) + '</dt><dd>' + dur(b.t / b.v) + '</dd><dt>' + A[2] + '</dt><dd>' + b.n + '</dd>';
   }
+  var lastText = '';
   function paint() {
-    var b = B[cur], i = chap(b), s = b.c[i], e = b.c[i + 1], T = L[lang];
-    fg.style.strokeDashoffset = LEN * (1 - b.pos / b.t);
-    $('#ch').textContent = T.ch + (i + 1) + T.of + b.n;
-    seek.max = Math.round(e - s); seek.value = b.pos - s; fill(seek);
-    seek.setAttribute('aria-valuetext', clock((b.pos - s) / b.v));
-    $('#t0').textContent = clock((b.pos - s) / b.v); $('#t1').textContent = clock((e - s) / b.v);
-    $('#heard').textContent = T.heard + dur(b.pos / b.v);
-    $('#left').textContent = T.left + dur((b.t - b.pos) / b.v);
-    $('#pct').textContent = Math.round(b.pos / b.t * 100) + '%';
+    var b = B[cur], i = chap(b), s = b.c[i], e = b.c[i + 1], uk = lang === 'uk', x = b.pos - s, len = e - s;
+    seek.max = Math.round(len); seek.value = x;
+    var key = [cur, lang, b.v, i, Math.floor(x / b.v)].join();
+    if (key !== lastText) {
+      lastText = key;
+      $('#bt').textContent = name(0); $('#au').textContent = name(2);
+      $('#ch').textContent = L[lang].ch + (i + 1); $('#fi').textContent = (uk ? 'Файл ' : 'File ') + (i + 1) + L[lang].of + b.n;
+      $('#t0').textContent = mmss(x / b.v); $('#t1').textContent = mmss(len / b.v); $('#bs').textContent = spd(b.v).replace(/[.,]0×/, '×');
+      seek.setAttribute('aria-valuetext', mmss(x / b.v));
+      var B1 = function (t) { return '<b>' + t + '</b>'; }, P = Math.floor(x / len * 100) + '%', Q = Math.floor(b.pos / b.t * 100) + '%';
+      $('#pc').innerHTML = uk ? 'Глава: ' + B1(P) + ' · залишилось ' + B1(ms((len - x) / b.v)) : 'Chapter: ' + B1(P) + ' · ' + B1(ms((len - x) / b.v)) + ' left';
+      $('#pb').innerHTML = uk ? 'Книга: ' + B1(Q) + ' · прослухано ' + B1(dur(b.pos / b.v)) + ' · залишилось ' + B1(dur((b.t - b.pos) / b.v)) + ' на ' + spd(b.v)
+        : 'Book: ' + B1(Q) + ' · ' + B1(dur(b.pos / b.v)) + ' listened · ' + B1(dur((b.t - b.pos) / b.v)) + ' left at ' + spd(b.v);
+    }
     if (i !== shownCh) {
-      $$('button', list).forEach(function (x, j) { if (j === i) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+      $$('button', list).forEach(function (q, j) { var on = j === i; if (on) q.setAttribute('aria-current', 'true'); else q.removeAttribute('aria-current'); q.firstChild.innerHTML = on ? EQ : j + 1; });
       shownCh = i;
     }
+    if (!tw) { shown = b.pos / b.t; drawRing(); }
+    if (!loop) drawBar();
   }
   function speeds() {
     $$('.speeds li').forEach(function (li) {
@@ -644,29 +768,40 @@ footer a:first-child{margin-right:auto}
   }
   function pick(k) {
     cur = k; root.dataset.book = k; $('meta[name=theme-color]').content = CLOTH[k];
+    acc = { hound: [229, 56, 59], dracula: [237, 190, 63], mars: [76, 130, 240], pride: [47, 168, 136] }[k];
     $$('.shelf input').forEach(function (r) { r.checked = r.value === k; });
-    $$('.now b').forEach(function (x) { x.hidden = x.dataset.k !== k; });
-    drawCuts(); buildList(); paint();
+    drawCuts(); buildList(); tween(320); paint();
   }
-  function setPlay(on) { playing = on; pp.setAttribute('aria-pressed', on); if (on) { last = performance.now(); requestAnimationFrame(tick); } }
+  /* Кадри йдуть, лише поки плеєр видно і він «грає» (або хвиля ще вкладається) */
+  var loop = false, seen = true;
+  function run() { if (!loop && seen && (playing || wav > 0)) { loop = true; last = performance.now(); requestAnimationFrame(tick); } }
   function tick(now) {
-    if (!playing) return;
-    var b = B[cur];
-    b.pos = Math.min(b.t, b.pos + (now - last) / 1000 * 60 * b.v); last = now;
-    if (b.pos >= b.t) setPlay(false);
-    paint(); if (playing) requestAnimationFrame(tick);
+    var dt = Math.max(0, Math.min(1000, now - last)) / 1000, b = B[cur]; last = now;
+    wav = still ? 0 : Math.max(0, Math.min(1, wav + (playing ? dt : -dt) / .35));
+    if (playing) { b.pos = Math.min(b.t, b.pos + dt * b.v); if (b.pos >= b.t) setPlay(false); }
+    paint(); drawBar();
+    if (seen && (playing || wav > 0)) requestAnimationFrame(tick); else { loop = false; drawBar(); }
   }
-  function jump(d) { var b = B[cur]; b.pos = Math.max(0, Math.min(b.t, b.pos + d * b.v)); paint(); }
-  function turn(on) { flip.classList.toggle('back', on); $('#turn').setAttribute('aria-pressed', on);
-    if (on) { var c = $('[aria-current]', list), f = $('.rear'); if (c) f.scrollTop = c.offsetTop - f.clientHeight / 2 + 20; } }
+  function setPlay(on) { playing = on; pp.setAttribute('aria-pressed', on); scr.classList.toggle('on', on); run(); }
+  function go(p) { var b = B[cur]; b.pos = Math.max(0, Math.min(b.t, p)); tween(320); paint(); }
+  function jump(d) { go(B[cur].pos + d * B[cur].v); }
+  function center() { var c = $('[aria-current]', list); if (c) list.scrollTop = c.offsetTop - list.offsetTop - list.clientHeight / 2 + 40; }
+  function turn(on) { flip.classList.toggle('back', on); if (on) center(); setTimeout(function () { $(on ? '#unturn' : '#turn').focus({ preventScroll: true }); }, still ? 0 : 300); }
+  function side(about) { $('#about').hidden = !about; list.hidden = about; $('#tab').setAttribute('aria-pressed', about); $('#tch').setAttribute('aria-pressed', !about); if (!about) center(); }
 
-  $$('.shelf input').forEach(function (r) { r.addEventListener('change', function () { turn(false); pick(r.value); }); });
+  new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; run(); }).observe($('.app.js-only'));
+  window.addEventListener('resize', drawBar);
+  $$('.shelf input').forEach(function (r) { r.addEventListener('change', function () { flip.classList.remove('back'); pick(r.value); }); });
   pp.addEventListener('click', function () { setPlay(!playing); });
-  $('#bk').addEventListener('click', function () { jump(-30); });
-  $('#fw').addEventListener('click', function () { jump(30); });
-  $('#turn').addEventListener('click', function () { turn(!flip.classList.contains('back')); });
-  seek.addEventListener('input', function () { var b = B[cur]; b.pos = Math.min(b.c[shownCh + 1] - .5, b.c[shownCh] + +seek.value); paint(); });
-  list.addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; B[cur].pos = B[cur].c[+x.dataset.i]; paint(); });
+  [['bk', -30], ['b3', -180], ['fw', 30], ['f1', 60]].forEach(function (x) { $('#' + x[0]).addEventListener('click', function () { jump(x[1]); }); });
+  $('#pv').addEventListener('click', function () { var b = B[cur], i = chap(b); go(b.c[b.pos - b.c[i] > 3 * b.v ? i : Math.max(0, i - 1)]); });
+  $('#nx').addEventListener('click', function () { var b = B[cur], i = chap(b); if (i < b.n - 1) go(b.c[i + 1]); });
+  $('#turn').addEventListener('click', function () { turn(true); });
+  $('#unturn').addEventListener('click', function () { turn(false); });
+  $('#tch').addEventListener('click', function () { side(false); });
+  $('#tab').addEventListener('click', function () { side(true); });
+  seek.addEventListener('input', function () { var b = B[cur], v = +seek.value; go(Math.min(b.c[shownCh + 1] - .5, b.c[shownCh] + v)); });
+  list.addEventListener('click', function (e) { var x = e.target.closest('button'); if (x) go(B[cur].c[+x.dataset.i]); });
   $$('.speeds input').forEach(function (r) { r.addEventListener('input', function () {
     var k = r.closest('li').dataset.k; B[k].v = Math.round(r.value * 20) / 20; speeds(); if (k === cur) { buildList(); paint(); }
   }); });
@@ -732,12 +867,7 @@ footer a:first-child{margin-right:auto}
     setLang(b.dataset.lang); try { localStorage.setItem('sonaris-privacy-lang', b.dataset.lang); } catch (e) {} }); });
 
   pick('hound'); setLang(lang); setSize('large');
-  /* Рамка один раз домальовується від нуля до вашого місця */
-  if (!still) {
-    var to = fg.style.strokeDashoffset; fg.style.strokeDashoffset = LEN; fg.getBoundingClientRect();
-    fg.classList.add('go'); fg.style.strokeDashoffset = to;
-    setTimeout(function () { fg.classList.remove('go'); }, 1600);
-  }
+  if (!still) { shown = 0; tween(1100); setPlay(true); }
 })();
 </script>
 </body>
